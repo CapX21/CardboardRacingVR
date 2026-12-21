@@ -1,0 +1,7 @@
+{
+    "alwaysActivate": false,
+    "name": "cardboardracing",
+    "directory": "",
+    "resourceOnly": false,
+    "hmd_presence": ["*.*"]
+}

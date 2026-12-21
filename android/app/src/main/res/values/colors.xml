@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Identidad visual compartida con la app de Windows (02-arquitectura.md §8). -->
+<resources>
+    <color name="crvr_background">#0E1013</color>
+    <color name="crvr_surface">#171A1F</color>
+    <color name="crvr_surface_hi">#1F232A</color>
+    <color name="crvr_border">#262A31</color>
+    <color name="crvr_text">#E6E8EB</color>
+    <color name="crvr_text_dim">#8A919C</color>
+    <color name="crvr_accent">#2EE6A6</color>
+    <color name="crvr_warning">#FFB547</color>
+    <color name="crvr_error">#FF5C5C</color>
+</resources>

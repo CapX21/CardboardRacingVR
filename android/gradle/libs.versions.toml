@@ -1,0 +1,16 @@
+# Versiones fijadas (todas publicadas hace más de dos semanas al fijarlas, 2026-11-30).
+# AGP 9 incluye Kotlin integrado: no se aplica org.jetbrains.kotlin.android.
+[versions]
+agp = "9.5.1"
+junit = "4.13.2"
+arcore = "1.57.0"
+onnxruntime = "1.29.0" # con qnn-runtime 2.42.0 (NPU de Qualcomm)
+
+[libraries]
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+arcore = { group = "com.google.ar", name = "core", version.ref = "arcore" }
+onnxruntime-qnn = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android-qnn", version.ref = "onnxruntime" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }

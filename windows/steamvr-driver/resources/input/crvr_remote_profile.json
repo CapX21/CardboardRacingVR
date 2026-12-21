@@ -1,0 +1,14 @@
+{
+    "jsonid": "input_profile",
+    "controller_type": "crvr_remote",
+    "device_class": "TrackedDeviceClass_Controller",
+    "input_bindingui_mode": "controller_handed",
+    "input_source": {
+        "/input/system": {
+            "type": "button",
+            "click": true,
+            "binding_image_point": [0, 0],
+            "order": 1
+        }
+    }
+}

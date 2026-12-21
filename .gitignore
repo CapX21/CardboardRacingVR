@@ -1,0 +1,38 @@
+# Build Windows
+/build/
+/out/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+.vs/
+CMakeUserPresets.json
+
+# Android / Gradle
+.gradle/
+android/**/build/
+shared/**/build/
+android/local.properties
+android/.idea/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Node
+node_modules/
+
+# Modelo compilado con herramientas de Qualcomm: se genera en local (shared/documentation/PROFUNDIDAD-RA.md)
+android/app/src/main/assets/depth/
+
+# Registros y capturas propios: llevan números de serie y fotos de casa
+/tests/measurements/*
+!/tests/measurements/README.md
+
+# Varios
+*.log
+.DS_Store
+Thumbs.db

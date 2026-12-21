@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguimiento de manos y cabeza · Cardboard Racing VR</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --dim:#9aa1b0; --ok:#3ce6a0; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header { padding:14px 20px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0; letter-spacing:.5px; }
+  header span { color:var(--dim); font-size:13px; }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 320px; gap:16px; padding:0 20px 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .stage { position:relative; background:#000; border:1px solid var(--line); border-radius:12px; overflow:hidden; aspect-ratio:16/9; }
+  video, canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  #cursor { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; border:3px solid #ff5a5a; display:none; pointer-events:none; }
+  #cursor.on { border-color:var(--ok); background:rgba(60,230,160,.35); transform:scale(1.3); }
+  #status { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.75); padding:12px 18px; border-radius:10px; max-width:80%; text-align:center; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .card h2 { font-size:14px; margin:0 0 10px; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:0; }
+  dt { color:var(--dim); } dd { margin:0; font-family: ui-monospace, Consolas, monospace; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  label { display:flex; gap:8px; align-items:center; margin:6px 0; }
+  input[type=range] { flex:1; }
+  p.small { color:var(--dim); font-size:13px; margin:8px 0 0; }
+  button { background:#2b3546; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer; }
+  button:hover { background:#34415a; }
+  .label-w { min-width:92px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SEGUIMIENTO DE MANOS Y CABEZA</h1>
+  <span>MediaPipe (manos y pose del cuerpo) · local: el vídeo no sale de este PC</span>
+</header>
+<main>
+  <div class="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <div id="cursor"></div>
+    <div id="status">Iniciando…</div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Qué seguir</h2>
+      <label><input type="checkbox" id="useHands"> Manos: mando en SteamVR (apuntar y pinza)</label>
+      <label><input type="checkbox" id="useHead"> Cabeza: inclinarte y acercarte en el visor</label>
+      <p class="small">Conduciendo basta con la cabeza (las manos van en el volante). En SteamVR Home, las dos.</p>
+    </div>
+    <div class="card">
+      <h2>Salida</h2>
+      <dl>
+        <dt>Punta del índice</dt><dd id="tip">—</dd>
+        <dt>Pinza</dt><dd id="pinch">—</dd>
+        <dt>Cabeza</dt><dd id="head">—</dd>
+        <dt>Distancia</dt><dd id="dist">—</dd>
+        <dt>Fotogramas/s</dt><dd id="fps">—</dd>
+        <dt>Servidor</dt><dd id="ws">—</dd>
+        <dt>Motor</dt><dd id="delegate">—</dd>
+        <dt>Cámara</dt><dd id="camera">—</dd>
+      </dl>
+      <p class="small">Índice: x e y van de 0 a 1, (0,0) arriba a la izquierda <em>desde tu punto de vista</em>. Cabeza:
+        desplazamiento desde el último cero (x a tu derecha, y arriba, z alejándote de la cámara).</p>
+    </div>
+    <div class="card">
+      <h2>Ajustes</h2>
+      <label><input type="checkbox" id="mirror"> Corregir espejo (x crece hacia tu derecha)</label>
+      <label><input type="checkbox" id="smooth"> Suavizar la punta del índice</label>
+      <label>Pinza <input type="range" id="sens" min="0.15" max="0.45" step="0.01"> <span id="sensVal"></span></label>
+      <p class="small">Más alto = la pinza se activa con los dedos más separados. Se suelta al separarlos un 50 % más
+        (así no parpadea).</p>
+    </div>
+    <div class="card">
+      <h2>Cabeza</h2>
+      <label><span class="label-w">Movimiento</span> <input type="range" id="gain" min="0.5" max="2" step="0.1"> <span id="gainVal"></span></label>
+      <label><span class="label-w">Profundidad</span> <input type="range" id="depth" min="0" max="2" step="0.1"> <span id="depthVal"></span></label>
+      <label><span class="label-w">Campo cámara</span> <input type="range" id="hfov" min="50" max="100" step="1"> <span id="hfovVal"></span></label>
+      <label><button id="zero">Poner a cero</button></label>
+      <p class="small">El cero también se toma al recentrar (teléfono, volante o app del PC). Si al acercarte el
+        mundo se mueve de más o de menos, ajusta <em>Profundidad</em>. La cámara debe estar delante de ti.</p>
+    </div>
+  </aside>
+</main>
+<script type="module" src="/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cardboard Racing VR</string>
+    <string name="subtitle">Mobile · Fase 3: tracking 3DoF + vídeo</string>
+    <string name="video">Vídeo del PC</string>
+    <string name="show_video">Ver vídeo (toca la imagen para volver)</string>
+    <string name="connection">Conexión</string>
+    <string name="mode_usb">USB (adb)</string>
+    <string name="mode_wifi">Wi-Fi</string>
+    <string name="host_hint">IP del PC (vacío = buscar automáticamente)</string>
+    <string name="connect">Conectar</string>
+    <string name="disconnect">Desconectar</string>
+    <string name="pairing_title">Código de emparejamiento</string>
+    <string name="pairing_help">Acepta en el PC si muestra este mismo código.</string>
+    <string name="tracking">Orientación (3DoF)</string>
+    <string name="recenter">Recentrar</string>
+    <string name="calibrate">Calibrar giroscopio</string>
+    <string name="settings">Ajustes de tracking</string>
+    <string name="source">Fuente</string>
+    <string name="invert">Invertir</string>
+    <string name="yaw">Yaw</string>
+    <string name="pitch">Pitch</string>
+    <string name="roll">Roll</string>
+    <string name="filter">Filtro de vibraciones</string>
+    <string name="orientation">Posición del teléfono en el visor</string>
+    <string name="orientation_left">Parte superior a la izquierda</string>
+    <string name="orientation_right">Parte superior a la derecha</string>
+    <string name="note_3dof">Solo rotación: el teléfono no mide la posición de la cabeza. Calibra con el teléfono quieto.</string>
+</resources>

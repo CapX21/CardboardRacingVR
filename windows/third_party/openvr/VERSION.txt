@@ -1,0 +1,1 @@
+﻿ValveSoftware/openvr tag v2.15.6, carpeta headers/ (openvr_driver.h, openvr.h). Licencia BSD-3-Clause (LICENSE). Descargado 2026-11-30.

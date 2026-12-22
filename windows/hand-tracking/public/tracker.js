@@ -1,7 +1,8 @@
 // Seguimiento de manos y de la cabeza con MediaPipe (Hand Landmarker y Pose Landmarker), 100 % local: modelos y WASM
 // los sirve server.js y el vídeo no sale de este PC.
 import { FilesetResolver, HandLandmarker, PoseLandmarker } from '/vendor/vision_bundle.mjs';
-import { HandMouse, OneEuro } from '/hand-mouse.js';
+import { GESTURE_DEFAULTS, HandMouse, OneEuro } from '/hand-mouse.js';
+import { setupCalibration } from '/calibration-ui.js';
 
 const PAGE_VERSION = 3;   // el servidor rechaza páginas más antiguas que sigan abiertas
 const $ = (id) => document.getElementById(id);
@@ -22,6 +23,8 @@ const cfg = {
   depthGain: 1.0,        // multiplica el desplazamiento hacia delante y hacia atrás (0 = sin profundidad)
   hfov: 70,              // campo de visión horizontal de la cámara, en grados (webcams de portátil: 65–80)
 };
+// El paquete solo de gestos abre la página con ?manos: sin seguir la cabeza de entrada
+if (new URLSearchParams(location.search).has('manos')) cfg.head = false;
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('crvr.hands') || '{}')); } catch {}
 // Umbral por defecto anterior: medido con la webcam, dejaba fuera pinzas de verdad
 if (cfg.pinchOn === 0.28) { cfg.pinchOn = 0.32; cfg.pinchOff = 0.48; }
@@ -53,8 +56,8 @@ const send = (obj) => { if (wsOk && ws.readyState === 1) ws.send(JSON.stringify(
 
 // --- Mouse con la mano ---
 const handMouse = new HandMouse();
-let mouseOut = null;
-function sendMouseMode() { handMouse.reset(); mouseOut = null; send({ type: 'mouseMode', on: cfg.hands && cfg.mouse }); }
+let mouseOut = null, calibrating = false;
+function sendMouseMode() { handMouse.reset(); mouseOut = null; send({ type: 'mouseMode', on: cfg.hands && cfg.mouse && !calibrating }); }
 function setMouse(on) { cfg.mouse = on; $('useMouse').checked = on; if (on) { cfg.hands = true; $('useHands').checked = true; } save(); sendMouseMode(); }
 
 // Deja la cámara libre para la otra ventana.
@@ -121,7 +124,7 @@ function trackHands(source, now, w, h) {
     hands,
   };
   send(msg);
-  if (cfg.mouse) {
+  if (cfg.mouse && !calibrating) {
     mouseOut = handMouse.update(hands, { ...cfg, aspect: h / w }, now);
     send(mouseOut ? { type: 'mouse', x: +mouseOut.x.toFixed(5), y: +mouseOut.y.toFixed(5), down: mouseOut.down, right: mouseOut.right, wheel: mouseOut.wheel } : { type: 'mouse', x: null });
   }
@@ -272,7 +275,7 @@ function draw(hands, main, body, w, h) {
       ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 7); ctx.moveTo(cx - 18, cy); ctx.lineTo(cx + 18, cy); ctx.moveTo(cx, cy - 18); ctx.lineTo(cx, cy + 18); ctx.stroke();
     }
   }
-  if (cfg.hands && cfg.mouse && handMouse.zone) {
+  if (cfg.hands && cfg.mouse && !calibrating && handMouse.zone) {
     // La zona equivale a la pantalla; el punto es donde está el cursor
     const zw = cfg.zoneSize * w, zh = cfg.zoneSize * h, zx = handMouse.zone[0] * w, zy = handMouse.zone[1] * h;
     ctx.strokeStyle = '#ffcc33'; ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.strokeRect(zx, zy, zw, zh); ctx.setLineDash([]);
@@ -317,9 +320,10 @@ const bindCheck = (id, key, after) => {
   $(id).onchange = (e) => { cfg[key] = e.target.checked; save(); after?.(); };
 };
 const bindRange = (id, key, fmt, after) => {
-  $(id).value = cfg[key];
-  $(id + 'Val').textContent = fmt(cfg[key]);
+  const show = () => { $(id).value = cfg[key]; $(id + 'Val').textContent = fmt(cfg[key]); };
+  show();
   $(id).oninput = (e) => { cfg[key] = +e.target.value; $(id + 'Val').textContent = fmt(cfg[key]); save(); after?.(); };
+  return show;
 };
 bindCheck('useHands', 'hands', () => sendMouseMode());
 $('useMouse').checked = cfg.mouse;
@@ -330,16 +334,26 @@ bindCheck('useHead', 'head', setZero);
 bindCheck('mirror', 'mirror', setZero);
 bindCheck('scrollInvert', 'scrollInvert');
 bindCheck('smooth', 'smoothing');
-bindRange('sens', 'pinchOn', (v) => v.toFixed(2), () => { cfg.pinchOff = +(cfg.pinchOn * 1.5).toFixed(2); save(); });
+const showPinch = bindRange('sens', 'pinchOn', (v) => v.toFixed(2), () => { cfg.pinchOff = +(cfg.pinchOn * 1.5).toFixed(2); save(); });
 // Cambiar la escala cambia la posición absoluta: se vuelve a tomar el cero (también en el visor).
 bindRange('gain', 'headGain', (v) => `× ${v.toFixed(1)}`, setZero);
 bindRange('depth', 'depthGain', (v) => (v === 0 ? 'no' : `× ${v.toFixed(1)}`), setZero);
 bindRange('hfov', 'hfov', (v) => `${v}°`, setZero);
 $('zero').onclick = setZero;
 
+// --- Asistente de calibración ---
+setupCalibration({
+  isCalibrated: () => !!cfg.calibrated,
+  // Mientras tanto la mano no mueve el mouse, y hacen falta las manos aunque estuvieran desactivadas
+  begin() { calibrating = true; cfg.hands = true; $('useHands').checked = true; sendMouseMode(); },
+  end() { calibrating = false; sendMouseMode(); },
+  apply(limits, useMouse) { Object.assign(cfg, limits, { calibrated: Date.now() }); save(); showPinch(); if (useMouse) setMouse(true); },
+  clear() { Object.assign(cfg, GESTURE_DEFAULTS); delete cfg.calibrated; save(); showPinch(); },
+});
+
 init().catch((e) => {
   console.error(e);
-  setStatus(e.name === 'NotAllowedError' ? 'Chrome no tiene permiso para la cámara: permítelo en el icono de la barra de direcciones y recarga.'
+  setStatus(e.name === 'NotAllowedError' ? 'El navegador no tiene permiso para la cámara: permítelo en el icono de la barra de direcciones y recarga.'
     : e.name === 'NotFoundError' ? 'No se encontró ninguna cámara.' : e.name === 'NotReadableError' ? 'La cámara está en uso por otra app (Zoom, Discord, OBS…).'
     : 'Error: ' + e.message);
 });

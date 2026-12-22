@@ -168,7 +168,7 @@ class MainActivity : Activity(), SessionClient.Listener {
 
     /**
      * Permite configurar la app desde el PC para pruebas:
-     *   adb shell am start -n com.cardboardracing.vr/.MainActivity --es transport wifi --es host 192.168.1.97
+     *   adb shell am start -n com.cardboardracing.vr/.MainActivity --es transport wifi --es host 192.168.1.20
      */
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)

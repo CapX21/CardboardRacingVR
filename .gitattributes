@@ -6,4 +6,5 @@ gradlew text eol=lf
 *.jar binary
 *.task binary
 *.png binary
+windows/hand-tracking/licenses/** linguist-vendored
 windows/third_party/** linguist-vendored

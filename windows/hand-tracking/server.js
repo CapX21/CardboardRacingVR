@@ -9,10 +9,11 @@
 //   · WS    ws://127.0.0.1:47720/ws — los clientes que se conecten reciben lo mismo (útil desde otra web o Node)
 // Formato: LEEME.md.
 //
-// Uso: node server.js [--port 47720] [--udp 47721] [--no-open]
+// Uso: node server.js [--port 47720] [--udp 47721] [--no-open] [--hands-only]
 
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { createSocket } from 'node:dgram';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -68,7 +69,9 @@ wss.on('error', () => {});   // los errores del puerto los trata http.on('error'
 const udp = createSocket('udp4');
 
 // --- Mouse de Windows ---
-const helperExe = arg('--mouse-exe', path.join(dir, '..', '..', 'build', 'windows', 'hand-tracking', 'Release', 'crvr_hand_mouse.exe'));
+// En el paquete descargable va al lado; en el repositorio, donde lo deja la compilación
+const packaged = path.join(dir, 'crvr_hand_mouse.exe');
+const helperExe = arg('--mouse-exe', existsSync(packaged) ? packaged : path.join(dir, '..', '..', 'build', 'windows', 'hand-tracking', 'Release', 'crvr_hand_mouse.exe'));
 let helper = null, helperState = 'missing', mouseOn = false;
 const tellPage = (obj) => { if (producer?.readyState === 1) producer.send(JSON.stringify(obj)); };
 const setHelperState = (state) => { if (state !== helperState) { helperState = state; tellPage({ type: 'mouseHelper', state }); } };
@@ -150,13 +153,13 @@ wss.on('connection', (ws, req) => {
   }
 });
 
-const URL_PAGE = `http://${HOST}:${PORT}/`;
+const URL_PAGE = `http://${HOST}:${PORT}/${process.argv.includes('--hands-only') ? '?manos' : ''}`;
 
-// Chrome en una ventana tipo app; si no está, el navegador por defecto.
+// Chrome (o Edge, que viene con Windows) en una ventana tipo app; si no están, el navegador por defecto.
 function openWindow(url) {
   if (process.argv.includes('--no-open')) return;
-  const chrome = [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], process.env['LOCALAPPDATA']]
-    .filter(Boolean).map((b) => path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'));
+  const chrome = [['Google', 'Chrome', 'Application', 'chrome.exe'], ['Microsoft', 'Edge', 'Application', 'msedge.exe']].flatMap((exe) =>
+    [process.env['ProgramFiles'], process.env['ProgramFiles(x86)'], process.env['LOCALAPPDATA']].filter(Boolean).map((b) => path.join(b, ...exe)));
   Promise.all(chrome.map((c) => stat(c).then(() => c, () => null))).then((found) => {
     const exe = found.find(Boolean);
     if (exe) spawn(exe, [`--app=${url}`], { detached: true, stdio: 'ignore' }).unref();
@@ -176,7 +179,7 @@ http.on('error', async (e) => {
     // toma el relevo y la anterior se detiene sola.
     try {
       const r = await fetch(URL_PAGE);
-      if ((await r.text()).includes('Cardboard Racing VR')) {
+      if (/RealityDesk|Cardboard Racing VR/.test(await r.text())) {
         console.log(`[manos] ya estaba abierta en ${URL_PAGE}: abro la ventana`);
         openWindow(URL_PAGE);
         setTimeout(() => process.exit(0), 500);

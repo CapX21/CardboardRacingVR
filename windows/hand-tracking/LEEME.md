@@ -52,6 +52,8 @@ funcione aunque el visor tape los ojos.
 Marca **Usar la mano como mouse de Windows** o pulsa **Ctrl+Alt+H** (activa y desactiva, desde cualquier programa). Lo
 hace todo el PC con la webcam: el teléfono no trabaja más.
 
+* **Calibrar los gestos:** pide seis gestos y ajusta los límites a tu mano y a tu cámara. Al final dice cuántos de los que
+  hiciste habría reconocido. **Valores normales** lo deshace. No guarda vídeo ni la grabación, solo los límites.
 * **Mover:** mueve la mano abierta delante de la cámara. El recuadro amarillo equivale a toda la pantalla (monitor
   principal) y se coloca solo donde tengas la mano; si te sales, te acompaña. Se sigue la base de los dedos, no la punta, porque casi no se mueve al hacer la pinza.
 * **Clic:** junta pulgar e índice y sepáralos. **Arrastrar:** mantén la pinza y mueve. **Doble clic:** dos pinzas seguidas.
@@ -60,7 +62,7 @@ hace todo el PC con la webcam: el teléfono no trabaja más.
 * **Scroll:** junta índice y medio (los otros dos doblados) y sube o baja. **Sepáralos** para volver sin mover la página.
   El cursor se queda quieto mientras tanto. **Scroll** cambia la velocidad y **Scroll al revés**, el sentido.
 * **Zona:** más pequeña = menos recorrido del brazo; más grande = más precisión.
-* **Si la pinza no hace clic**, sube **Pinza**; si hace clic sola, bájala.
+* **Si la pinza no hace clic**, calibra. También puedes subir **Pinza** a mano, o bajarla si hace clic sola.
 * **El mouse de verdad manda:** si lo mueves, la mano se aparta 0,8 s.
 * **No se queda pulsado:** el botón se suelta si la cámara pierde la mano, si cierras la ventana o si se cortan los datos.
 * Puedes tapar o minimizar la ventana: el seguimiento sigue.
@@ -69,7 +71,10 @@ hace todo el PC con la webcam: el teléfono no trabaja más.
 **Limitaciones:** no se puede arrastrar con el botón derecho. Windows no deja controlar así las ventanas abiertas como
 administrador. Hay que compilar el proyecto de Windows: usa `build/windows/hand-tracking/Release/crvr_hand_mouse.exe`.
 
-**Cómo funciona:** `public/hand-mouse.js` decide posición y botón (pruebas: `npm test`), `server.js` se lo pasa por
+**Paquete sin instalar nada:** `release/package.mjs` crea un ZIP con todo dentro, y `.github/workflows/release-hands.yml` lo
+hace en GitHub y lo deja en un release en borrador.
+
+**Cómo funciona:** `public/calibration.js` calcula los límites, `public/hand-mouse.js` decide posición y botón (pruebas: `npm test`), `server.js` se lo pasa por
 stdin a `crvr_hand_mouse.exe`, y este interpola a 125 Hz y usa `SendInput`.
 
 ## Cabeza en el visor: cómo funciona

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seguimiento de manos y cabeza · Cardboard Racing VR</title>
+<title>RealityDesk · Seguimiento de manos y cabeza</title>
 <style>
   :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --dim:#9aa1b0; --ok:#3ce6a0; --bad:#ff6b6b; }
   * { box-sizing: border-box; }
@@ -29,6 +29,16 @@
   button { background:#2b3546; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer; }
   button:hover { background:#34415a; }
   .label-w { min-width:92px; }
+  button.main { background:#ffcc33; border-color:#ffcc33; color:#1a1500; font-weight:600; } button.main:hover { background:#ffd75e; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  #calib { position:absolute; inset:0; display:none; flex-direction:column; justify-content:flex-end; pointer-events:none; }
+  #calib.open { display:flex; } #calib.full { background:rgba(8,10,14,.86); justify-content:center; }
+  #calib .panel { pointer-events:auto; background:rgba(15,17,21,.92); border-top:1px solid var(--line); padding:14px 18px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 16px; align-items:center; }
+  #calib.full .panel { background:none; border:0; justify-content:center; grid-template-columns:auto minmax(0,440px); max-height:100%; overflow:auto; }
+  #calib svg { width:84px; height:96px; grid-row:span 3; }
+  #calib h3 { margin:0; font-size:20px; } #calib p { margin:0; color:var(--dim); } #calib p.warn { color:#ffcc33; }
+  #calib .bar { height:6px; border-radius:3px; background:#2a2f3a; overflow:hidden; } #calib .bar i { display:block; height:100%; width:0; background:var(--ok); }
+  #calib ul { list-style:none; margin:8px 0 0; padding:0; } #calib li { margin:4px 0; }
 </style>
 </head>
 <body>
@@ -42,8 +52,14 @@
     <canvas id="overlay"></canvas>
     <div id="cursor"></div>
     <div id="status">Iniciando…</div>
+    <div id="calib" role="dialog" aria-label="Calibrar los gestos"></div>
   </div>
   <aside>
+    <div class="card">
+      <h2>Calibrar los gestos</h2>
+      <p class="small" id="calibInfo"></p>
+      <div class="row"><button id="calibStart">Calibrar</button><button id="calibClear">Valores normales</button></div>
+    </div>
     <div class="card">
       <h2>Qué seguir</h2>
       <label><input type="checkbox" id="useHands"> Manos: mando en SteamVR (apuntar y pinza)</label>
@@ -71,7 +87,7 @@
       <h2>Ajustes</h2>
       <label><input type="checkbox" id="mirror"> Corregir espejo (x crece hacia tu derecha)</label>
       <label><input type="checkbox" id="smooth"> Suavizar la punta del índice</label>
-      <label>Pinza <input type="range" id="sens" min="0.15" max="0.45" step="0.01"> <span id="sensVal"></span></label>
+      <label>Pinza <input type="range" id="sens" min="0.15" max="0.5" step="0.01"> <span id="sensVal"></span></label>
       <p class="small">Más alto = la pinza se activa con los dedos más separados. Se suelta al separarlos un 50 % más
         (así no parpadea).</p>
     </div>

@@ -32,9 +32,16 @@ const POSE_MS = 80;         // un gesto tiene que durar esto para contar (al cam
 const SCROLL_END_MS = 160;  // …y dejar de verse esto para terminar el scroll
 const ENTRY_MS = 200;       // al aparecer, la mano aún se está colocando: ni mueve el cursor ni decide la dirección del scroll
 // Separación entre las puntas de índice y medio / ancho de la palma. Medido: juntos 0,1–0,45; separados 0,7–1,4.
-const GAP_TOGETHER = 0.45;  // por debajo empieza el scroll…
-const GAP_APART = 0.6;      // …y por encima se suelta
-const PINCH_GAP = 0.65;     // en una pinza el índice se separa del medio (≥ 0,7); en un puño quedan pegados (≤ 0,6)
+// Son los valores normales: el asistente de calibración (calibration.js) los ajusta a cada mano.
+export const GESTURE_DEFAULTS = {
+  pinchOn: 0.32, pinchOff: 0.48,   // pulgar–índice / palma: cerrar y soltar la pinza
+  rightOn: 0.32, rightOff: 0.48,   // lo mismo con pulgar–meñique
+  rightRing: 1.12,                 // anular estirado en el clic derecho
+  gapOn: 0.45, gapOff: 0.6,        // índice y medio juntos: por debajo empieza el scroll y por encima se suelta
+  pinchGap: 0.65,                  // en una pinza el índice se separa del medio (≥ 0,7); en un puño quedan pegados (≤ 0,6)
+  twoOpen: 1.05, twoShut: 1.2,     // índice y medio estirados; anular doblado
+};
+const lim = (cfg, k) => cfg[k] ?? GESTURE_DEFAULTS[k];
 const SCROLL_START = 0.012; // recorrido que empieza a contar (parte del alto de la imagen)
 const SCROLL_REVERSE = 0.12; // …y el que hace falta para cambiar de sentido sin separar los dedos
 const SCROLL_UNITS = 2250;  // rueda al recorrer el alto de la imagen con velocidad ×1: casi 19 muescas de 120
@@ -58,8 +65,8 @@ export function shapeOf(hand, aspect = 0.5625) {
 }
 // Dos dedos: índice y medio estirados, anular doblado. De frente a la cámara los dedos se ven cortos, así que los límites
 // son holgados, y más una vez empezado (keep).
-export const isTwoFingers = (s, keep = false) => {
-  const open = keep ? 0.95 : 1.05, shut = keep ? 1.28 : 1.2;
+export const isTwoFingers = (s, keep = false, cfg = {}) => {
+  const open = lim(cfg, 'twoOpen') - (keep ? 0.1 : 0), shut = lim(cfg, 'twoShut') + (keep ? 0.08 : 0);
   return s.index > open && s.middle > open && s.ring < shut;
 };
 
@@ -134,7 +141,7 @@ export class HandMouse {
     if (!this.down && !entering) this.off = this.off.map((o) => o * k);
 
     const right = this.rightPinch(hand, shape, cfg, t);
-    if (!this.down && this.rightSince === null && this.armed && hand.pinchRatio < cfg.pinchOn && shape.gap > PINCH_GAP && (shape.index > 1.04 || shape.middle > 1.15)) {
+    if (!this.down && this.rightSince === null && this.armed && hand.pinchRatio < cfg.pinchOn && shape.gap > lim(cfg, 'pinchGap') && (shape.index > 1.04 || shape.middle > 1.15)) {
       // Con los demás dedos estirados o doblados, el índice se separa del medio; al cerrar el puño, no
       this.down = true; this.dragging = false;
       const now = [clamp01(u + this.off[0]), clamp01(v + this.off[1])];
@@ -179,7 +186,7 @@ export class HandMouse {
   // Scroll como un touchpad: con índice y medio juntos los dedos "tocan" y la página los sigue; separados se vuelve sin
   // mover nada. El cursor queda quieto en los dos casos.
   scroll(hand, shape, cfg, t) {
-    const two = !this.down && isTwoFingers(shape, this.scrolling);
+    const two = !this.down && isTwoFingers(shape, this.scrolling, cfg);
     if (two) { this.twoSince ??= t; this.twoLast = t; } else this.twoSince = null;
     if (!this.scrolling) {
       if (!two || t - this.twoSince < POSE_MS || !this.out) return 0;
@@ -191,7 +198,7 @@ export class HandMouse {
     }
     if (!two) return 0;   // al deshacer el gesto las puntas se mueven solas: no cuenta
     const y = this.fs.filter((hand.landmarks[8][1] + hand.landmarks[12][1]) / 2, t);
-    const touch = shape.gap < (this.touching ? GAP_APART : GAP_TOGETHER) && t - this.entered >= ENTRY_MS;
+    const touch = shape.gap < lim(cfg, this.touching ? 'gapOff' : 'gapOn') && t - this.entered >= ENTRY_MS;
     if (!touch) { this.touching = false; return 0; }
     if (!this.touching) { this.touching = true; this.contact = y; this.dir = 0; this.wheelAcc = 0; return 0; }
     // Juego como el de un engranaje: poco para empezar (temblor) y más para invertir la marcha sin separar los dedos,
@@ -208,8 +215,8 @@ export class HandMouse {
 
   // Clic derecho: pulgar con meñique, con índice y anular estirados (en el puño y en los dos dedos también se tocan). Uno por gesto.
   rightPinch(hand, shape, cfg, t) {
-    const closed = shape.pinky < (this.rightSince === null ? cfg.pinchOn : cfg.pinchOff);
-    const ok = closed && !this.down && hand.pinchRatio >= cfg.pinchOff && shape.index > 1.05 && shape.ring > 1.12;
+    const closed = shape.pinky < (this.rightSince === null ? cfg.rightOn ?? cfg.pinchOn : cfg.rightOff ?? cfg.pinchOff);
+    const ok = closed && !this.down && hand.pinchRatio >= cfg.pinchOff && shape.index > 1.05 && shape.ring > lim(cfg, 'rightRing');
     if (!ok) {
       if (!closed) { this.rightSince = null; this.rightDone = false; }
       else if (!this.rightDone) this.rightSince = null;

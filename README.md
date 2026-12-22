@@ -1,7 +1,7 @@
-<p align="center"><img src="docs/images/banner.svg" alt="DeskReality" width="100%"></p>
+<p align="center"><img src="docs/images/banner.svg" alt="RealityDesk" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/CapX21/DeskReality/actions/workflows/ci.yml"><img src="https://github.com/CapX21/DeskReality/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/CapX21/RealityDesk/actions/workflows/ci.yml"><img src="https://github.com/CapX21/RealityDesk/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2bd999" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/PC-Windows%2011%20%C2%B7%20C%2B%2B20-0078d4" alt="Windows 11, C++20">
   <img src="https://img.shields.io/badge/phone-Android%2011%2B%20%C2%B7%20Kotlin-3ddc84" alt="Android 11+, Kotlin">
@@ -13,7 +13,7 @@
 use your Windows desktop on a virtual screen, in your real room through augmented reality, or play SteamVR games. A webcam
 follows your hands, so you can move the mouse, click and scroll with gestures.
 
-DeskReality started as *Cardboard Racing VR*, a SteamVR headset for sim racing. The same low-latency pipeline turned out to be just as
+RealityDesk started as *Cardboard Racing VR*, a SteamVR headset for sim racing. The same low-latency pipeline turned out to be just as
 useful for the rest of the computer, so the project grew into desktop, AR and hand control. SteamVR is still a core part.
 
 [Features](#features) · [Gestures](#hand-gestures) · [Measurements](#measured-not-promised) · [Status](#status) ·
@@ -78,7 +78,7 @@ This is a personal project in active development. It works on my hardware and is
 | Assetto Corsa, SteamVR, WebXR in Chrome | Frame rate while racing; Assetto Corsa Competizione |
 | Most tests: phone on a desk, checked with captures and logs | SteamVR hand controller, head position and AR while wearing the headset |
 
-If you try it on another phone, please [open an issue](https://github.com/CapX21/DeskReality/issues) with the model and
+If you try it on another phone, please [open an issue](https://github.com/CapX21/RealityDesk/issues) with the model and
 what happened, even if it failed.
 
 ## How it works
@@ -120,8 +120,8 @@ The programs inside still carry the original name, *Cardboard Racing VR*.
 Build with Visual Studio 2022 (C++ workload), CMake and Android Studio:
 
 ```powershell
-git clone https://github.com/CapX21/DeskReality.git
-cd DeskReality
+git clone https://github.com/CapX21/RealityDesk.git
+cd RealityDesk
 cmake -S windows -B build\windows -G "Visual Studio 17 2022" -A x64
 cmake --build build\windows --config Release
 ```

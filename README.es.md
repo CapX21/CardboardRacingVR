@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/banner.svg" alt="DeskReality" width="100%"></p>
+<p align="center"><img src="docs/images/banner.svg" alt="RealityDesk" width="100%"></p>
 
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
@@ -6,7 +6,7 @@
 de Windows en una pantalla virtual, en tu propia habitación con realidad aumentada, o juega a SteamVR. Una webcam sigue tus
 manos, así que puedes mover el mouse, hacer clic y desplazarte con gestos.
 
-DeskReality empezó como *Cardboard Racing VR*, un visor de SteamVR para simuladores de conducción. Ese mismo sistema de baja latencia
+RealityDesk empezó como *Cardboard Racing VR*, un visor de SteamVR para simuladores de conducción. Ese mismo sistema de baja latencia
 servía igual de bien para el resto del computador, y el proyecto creció hacia el escritorio, la realidad aumentada y el control
 con las manos. SteamVR sigue siendo una parte central.
 
@@ -66,7 +66,7 @@ Es un proyecto personal en desarrollo activo. Funciona con mi equipo y no es un 
   los gestos del mouse, el mando de mano, la posición de la cabeza y la RA con el visor puesto.
 - **No compatible:** GPU de AMD o Intel, porque el codificador es NVENC.
 
-Si lo pruebas en otro teléfono, [abre una incidencia](https://github.com/CapX21/DeskReality/issues) con el modelo y lo que
+Si lo pruebas en otro teléfono, [abre una incidencia](https://github.com/CapX21/RealityDesk/issues) con el modelo y lo que
 pasó, aunque no haya funcionado.
 
 ## Probarlo

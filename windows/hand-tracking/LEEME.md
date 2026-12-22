@@ -55,6 +55,10 @@ hace todo el PC con la webcam: el teléfono no trabaja más.
 * **Mover:** mueve la mano abierta delante de la cámara. El recuadro amarillo equivale a toda la pantalla (monitor
   principal) y se coloca solo donde tengas la mano; si te sales, te acompaña. Se sigue la base de los dedos, no la punta, porque casi no se mueve al hacer la pinza.
 * **Clic:** junta pulgar e índice y sepáralos. **Arrastrar:** mantén la pinza y mueve. **Doble clic:** dos pinzas seguidas.
+  Deja los demás dedos estirados: así cerrar el puño no hace clic.
+* **Clic derecho:** junta pulgar y meñique, con los otros tres estirados.
+* **Scroll:** índice y medio estirados, los otros dos doblados. Súbelos o bájalos y repite la pasada para seguir: la
+  vuelta no cuenta. Para cambiar de dirección, dobla o abre la mano un segundo y empieza hacia el otro lado. **Scroll** cambia la velocidad y **Scroll al revés**, el sentido.
 * **Zona:** más pequeña = menos recorrido del brazo; más grande = más precisión.
 * **Si la pinza no hace clic**, sube **Pinza**; si hace clic sola, bájala.
 * **El mouse de verdad manda:** si lo mueves, la mano se aparta 0,8 s.
@@ -62,7 +66,7 @@ hace todo el PC con la webcam: el teléfono no trabaja más.
 * Puedes tapar o minimizar la ventana: el seguimiento sigue.
 * Mientras está activo, las manos no son el mando de SteamVR y el ratón por cabeza de la app del PC espera.
 
-**Limitaciones:** solo botón izquierdo (ni derecho ni rueda). Windows no deja controlar así las ventanas abiertas como
+**Limitaciones:** no se puede arrastrar con el botón derecho. Windows no deja controlar así las ventanas abiertas como
 administrador. Hay que compilar el proyecto de Windows: usa `build/windows/hand-tracking/Release/crvr_hand_mouse.exe`.
 
 **Cómo funciona:** `public/hand-mouse.js` decide posición y botón (pruebas: `npm test`), `server.js` se lo pasa por

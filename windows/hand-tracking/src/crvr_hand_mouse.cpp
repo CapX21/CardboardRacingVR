@@ -1,8 +1,10 @@
-// Mouse con la mano: mueve el cursor de Windows y pulsa el botón izquierdo con lo que le manda server.js.
+// Mouse con la mano: mueve el cursor de Windows y pulsa los botones y la rueda con lo que le manda server.js.
 //
 // Entrada (stdin, una orden por línea):
 //   on | off          activa o pausa el control
 //   m <x> <y> <0|1>   destino del cursor (0..1 del monitor principal) y botón
+//   r                 clic derecho en el último destino
+//   w <n>             rueda (120 = una muesca; positivo = hacia arriba)
 //   n                 no hay mano: suelta el botón
 // Salida (stdout): "ready", "hotkey" (Ctrl+Alt+H) y "blocked" (clic sobre una ventana de administrador,
 // que Windows no deja controlar desde un programa normal).
@@ -14,6 +16,7 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -23,6 +26,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 
 namespace {
 
@@ -39,6 +43,8 @@ double nowMs() {
 
 std::mutex g_mtx;
 bool g_on = false, g_hand = false, g_down = false;
+bool g_right = false;
+int g_wheel = 0;
 double g_x = 0.5, g_y = 0.5, g_last = 0;
 std::atomic<bool> g_quit{false};
 std::atomic<double> g_physical{-1e9};
@@ -61,6 +67,10 @@ bool inject(double x, double y, DWORD button) {
 
 // Botón "principal" aunque en Windows estén intercambiados (zurdos).
 DWORD downFlag() { return GetSystemMetrics(SM_SWAPBUTTON) ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN; }
+DWORD secondaryClick() {
+    return GetSystemMetrics(SM_SWAPBUTTON) ? MOUSEEVENTF_LEFTDOWN | MOUSEEVENTF_LEFTUP
+                                           : MOUSEEVENTF_RIGHTDOWN | MOUSEEVENTF_RIGHTUP;
+}
 DWORD upFlag() { return GetSystemMetrics(SM_SWAPBUTTON) ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP; }
 
 // SendInput no avisa de que Windows bloquea la entrada a programas con más privilegios: se mira de quién es la ventana.
@@ -120,6 +130,10 @@ void readLoop(DWORD mainThread) {
                 g_hand = true;
                 g_last = nowMs();
             }
+        } else if (line == "r") {
+            g_right = true;
+        } else if (line.starts_with("w ")) {
+            g_wheel = std::clamp(g_wheel + std::atoi(line.c_str() + 2), -1200, 1200);
         } else if (line.starts_with("n")) {
             g_hand = g_down = false;
         } else if (line.starts_with("on")) {
@@ -148,13 +162,16 @@ void moveLoop() {
         else Sleep(8);
         const double t = nowMs(), dt = t - prev;
         prev = t;
-        bool on, hand, down;
+        bool on, hand, down, right;
+        int wheel;
         double x, y;
         {
             std::lock_guard lock(g_mtx);
             on = g_on;
             hand = g_hand && t - g_last < kStaleMs;
             down = g_down;
+            right = std::exchange(g_right, false);  // si no se puede usar ahora, se descarta
+            wheel = std::exchange(g_wheel, 0);
             x = g_x;
             y = g_y;
         }
@@ -199,14 +216,26 @@ void moveLoop() {
                 cy = y;
             }
         }
+        if (right && !want && !pressed) {
+            button = secondaryClick();
+            cx = x;
+            cy = y;
+        }
+        if (wheel) {
+            INPUT in{};
+            in.type = INPUT_MOUSE;
+            in.mi.dwFlags = MOUSEEVENTF_WHEEL;
+            in.mi.mouseData = static_cast<DWORD>(wheel);
+            SendInput(1, &in, sizeof(in));
+        }
         const int px = static_cast<int>(cx * (GetSystemMetrics(SM_CXSCREEN) - 1) + 0.5);
         const int py = static_cast<int>(cy * (GetSystemMetrics(SM_CYSCREEN) - 1) + 0.5);
         if (!button && px == sentX && py == sentY) continue;
         if (inject(cx, cy, button)) {
-            if (button) pressed = want;
+            if (want != pressed) pressed = want;
             sentX = px;
             sentY = py;
-            if (button && want && elevatedAt(px, py)) say("blocked");
+            if (button && (want || right) && elevatedAt(px, py)) say("blocked");
         }
     }
     if (pressed) {

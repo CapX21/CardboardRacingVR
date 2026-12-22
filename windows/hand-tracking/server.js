@@ -102,7 +102,11 @@ function handleMouse(text) {
   try {
     const m = JSON.parse(text);
     if (m.type === 'mouseMode') setMouseOn(m.on === true);
-    else if (mouseOn) toHelper(Number.isFinite(m.x) && Number.isFinite(m.y) ? `m ${m.x} ${m.y} ${m.down === true ? 1 : 0}` : 'n');
+    else if (mouseOn && Number.isFinite(m.x) && Number.isFinite(m.y)) {
+      toHelper(`m ${m.x} ${m.y} ${m.down === true ? 1 : 0}`);
+      if (m.right === true) toHelper('r');
+      if (Number.isInteger(m.wheel) && m.wheel) toHelper(`w ${m.wheel}`);
+    } else if (mouseOn) toHelper('n');
   } catch {}
   return true;
 }

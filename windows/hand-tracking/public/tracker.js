@@ -14,6 +14,8 @@ const cfg = {
   smoothing: true,
   hands: true,           // seguir las manos
   mouse: false,          // las manos mueven el mouse de Windows en vez de ser el mando de SteamVR
+  scrollSpeed: 1,        // velocidad del scroll con dos dedos
+  scrollInvert: false,   // scroll al revés (como en una pantalla táctil)
   zoneSize: 0.4,         // parte de la imagen que equivale a la pantalla entera (menor = menos recorrido, más rápido)
   head: true,            // seguir la posición de la cabeza (inclinarte y acercarte en el visor)
   headGain: 1.0,         // multiplica el desplazamiento lateral y vertical de la cabeza
@@ -120,8 +122,8 @@ function trackHands(source, now, w, h) {
   };
   send(msg);
   if (cfg.mouse) {
-    mouseOut = handMouse.update(hands, cfg, now);
-    send(mouseOut ? { type: 'mouse', x: +mouseOut.x.toFixed(5), y: +mouseOut.y.toFixed(5), down: mouseOut.down } : { type: 'mouse', x: null });
+    mouseOut = handMouse.update(hands, { ...cfg, aspect: h / w }, now);
+    send(mouseOut ? { type: 'mouse', x: +mouseOut.x.toFixed(5), y: +mouseOut.y.toFixed(5), down: mouseOut.down, right: mouseOut.right, wheel: mouseOut.wheel } : { type: 'mouse', x: null });
   }
   window.dispatchEvent(new CustomEvent('crvr-hands', { detail: msg }));
   window.__crvrHands = msg;
@@ -295,7 +297,7 @@ function draw(hands, main, body, w, h) {
   $('tip').textContent = !cfg.hands ? 'desactivado' : main ? `x ${main.indexTip.x.toFixed(3)}  y ${main.indexTip.y.toFixed(3)}` : '—';
   $('pinch').textContent = !cfg.hands ? '—' : main ? (main.pinch ? 'SÍ' : 'no') + `  (${main.pinchRatio.toFixed(2)})` : '—';
   $('pinch').className = main && main.pinch ? 'ok' : '';
-  $('mouse').textContent = !(cfg.hands && cfg.mouse) ? 'desactivado' : helper === 'missing' ? 'falta compilar crvr_hand_mouse' : helper === 'blocked' ? 'ventana de administrador: no se puede' : !mouseOut ? 'no veo tu mano' : mouseOut.down ? 'CLIC' : 'moviendo';
+  $('mouse').textContent = !(cfg.hands && cfg.mouse) ? 'desactivado' : helper === 'missing' ? 'falta compilar crvr_hand_mouse' : helper === 'blocked' ? 'ventana de administrador: no se puede' : !mouseOut ? 'no veo tu mano' : mouseOut.down ? 'CLIC' : handMouse.scrolling ? 'SCROLL' : handMouse.rightDone ? 'CLIC DERECHO' : 'moviendo';
   $('mouse').className = cfg.mouse && (helper === 'missing' || helper === 'blocked') ? 'bad' : mouseOut?.down ? 'ok' : '';
   const cm = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}`;
   const hd = body.head;
@@ -322,9 +324,11 @@ const bindRange = (id, key, fmt, after) => {
 bindCheck('useHands', 'hands', () => sendMouseMode());
 $('useMouse').checked = cfg.mouse;
 $('useMouse').onchange = (e) => setMouse(e.target.checked);
+bindRange('scroll', 'scrollSpeed', (v) => `× ${v.toFixed(1)}`);
 bindRange('zone', 'zoneSize', (v) => `${Math.round(v * 100)} %`);
 bindCheck('useHead', 'head', setZero);
 bindCheck('mirror', 'mirror', setZero);
+bindCheck('scrollInvert', 'scrollInvert');
 bindCheck('smooth', 'smoothing');
 bindRange('sens', 'pinchOn', (v) => v.toFixed(2), () => { cfg.pinchOff = +(cfg.pinchOn * 1.5).toFixed(2); save(); });
 // Cambiar la escala cambia la posición absoluta: se vuelve a tomar el cero (también en el visor).

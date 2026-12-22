@@ -55,10 +55,10 @@ hace todo el PC con la webcam: el teléfono no trabaja más.
 * **Mover:** mueve la mano abierta delante de la cámara. El recuadro amarillo equivale a toda la pantalla (monitor
   principal) y se coloca solo donde tengas la mano; si te sales, te acompaña. Se sigue la base de los dedos, no la punta, porque casi no se mueve al hacer la pinza.
 * **Clic:** junta pulgar e índice y sepáralos. **Arrastrar:** mantén la pinza y mueve. **Doble clic:** dos pinzas seguidas.
-  Deja los demás dedos estirados: así cerrar el puño no hace clic.
+  Los demás dedos pueden ir estirados o doblados.
 * **Clic derecho:** junta pulgar y meñique, con los otros tres estirados.
-* **Scroll:** índice y medio estirados, los otros dos doblados. Súbelos o bájalos y repite la pasada para seguir: la
-  vuelta no cuenta. Para cambiar de dirección, dobla o abre la mano un segundo y empieza hacia el otro lado. **Scroll** cambia la velocidad y **Scroll al revés**, el sentido.
+* **Scroll:** junta índice y medio (los otros dos doblados) y sube o baja. **Sepáralos** para volver sin mover la página.
+  El cursor se queda quieto mientras tanto. **Scroll** cambia la velocidad y **Scroll al revés**, el sentido.
 * **Zona:** más pequeña = menos recorrido del brazo; más grande = más precisión.
 * **Si la pinza no hace clic**, sube **Pinza**; si hace clic sola, bájala.
 * **El mouse de verdad manda:** si lo mueves, la mano se aparta 0,8 s.

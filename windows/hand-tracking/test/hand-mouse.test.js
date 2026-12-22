@@ -4,16 +4,18 @@ import { HandMouse } from '../public/hand-mouse.js';
 
 const cfg = { pinchOn: 0.28, pinchOff: 0.42, zoneSize: 0.5, aspect: 1 };
 const DT = 40;   // 25 fps, como la webcam
-const hand = (x, y, ratio = 0.9, handedness = 'Right', { folded = [], pinkyTouch = false } = {}) =>
+const hand = (x, y, ratio = 0.9, handedness = 'Right', { folded = [], pinkyTouch = false, gap = 0.8 } = {}) =>
 {
   // Mano esquemática (aspecto 1): dedos estirados hacia arriba; (x, y) es la base de índice y medio
   const lm = Array.from({ length: 21 }, () => [x, y, 0]);
-  lm[0] = [x, y + 0.2, 0]; lm[4] = [x - 0.15, y, 0];
+  lm[0] = [x, y + 0.2, 0]; lm[17] = [x + 0.1, y, 0]; lm[4] = [x - 0.15, y, 0];
   [[6, 8], [10, 12], [14, 16], [18, 20]].forEach(([pip, tip], i) => { lm[pip] = [x + i * 0.02, y - 0.05, 0]; lm[tip] = [x + i * 0.02, y - (folded.includes(i) ? -0.05 : 0.15), 0]; });
+  lm[8][0] = lm[12][0] - gap * 0.1;   // separación de las puntas / ancho de la palma
   if (pinkyTouch) lm[20] = [lm[4][0] + 0.02, lm[4][1], 0];
   return { handedness, pinchRatio: ratio, landmarks: lm };
 };
-const two = (x, y) => hand(x, y, 0.9, 'Right', { folded: [2, 3] });
+const two = (x, y) => hand(x, y, 0.9, 'Right', { folded: [2, 3], gap: 0.2 });
+const apart = (x, y) => hand(x, y, 0.9, 'Right', { folded: [2, 3], gap: 1 });
 const pinky = (x, y, o = {}) => hand(x, y, o.ratio ?? 0.9, 'Right', { pinkyTouch: true, ...o });
 function rig() {
   const m = new HandMouse(); let t = 1000;
@@ -98,30 +100,39 @@ test('el temblor en reposo (±1 px de cámara) queda por debajo de 3 px de una p
   assert.ok((hi - lo) / 2 * 2560 < 3, `${(hi - lo) / 2 * 2560} px`);
 });
 
-// Lleva los dos dedos hasta `to` y suma la rueda por sentido
-function strokes(r0, y0) {
-  let y = y0; const all = [];
-  return { all, go(to, v = 0.02) { let up = 0, down = 0; while (Math.abs(to - y) > 1e-9) { y += Math.max(-v, Math.min(v, to - y)); const w = r0.step(two(0.5, y)).wheel; assert.equal(Math.abs(w % 40), 0); all.push(w); if (w > 0) up += w; else down += w; } return { up, down }; } };
+// Mueve la mano con el gesto dado y suma la rueda por sentido
+function swipe(k, pose, from, to, v = 0.02) {
+  let y = from, up = 0, down = 0, r;
+  while (Math.abs(to - y) > 1e-9) { y += Math.max(-v, Math.min(v, to - y)); r = k.step(pose(0.5, y)); assert.equal(Math.abs(r.wheel % 40), 0); if (r.wheel > 0) up += r.wheel; else down += r.wheel; }
+  return { up, down, r };
 }
 
-test('dos dedos: varias pasadas hacia abajo nunca suben al volver, y el cursor no se mueve', () => {
-  const k = rig(), c = k.step(hand(0.5, 0.5), 30); k.step(two(0.5, 0.5), 5);
-  const s = strokes(k, 0.5);
-  for (let i = 0; i < 4; i++) {
-    const a = s.go(0.7); assert.ok(a.down < -240, `pasada ${i}: ${a.down}`); assert.equal(a.up, 0);
-    assert.equal(s.go(0.5).up, 0);
+test('dedos juntos mueven la página y separados no, en los dos sentidos y con el cursor quieto', () => {
+  const k = rig(), c = k.step(hand(0.5, 0.5), 20); k.step(apart(0.5, 0.5), 5);
+  for (let i = 0; i < 3; i++) {
+    k.step(two(0.5, 0.5), 2);
+    const a = swipe(k, two, 0.5, 0.75); assert.ok(a.down < -300, String(a.down)); assert.equal(a.up, 0);
+    k.step(apart(0.5, 0.75), 2);
+    const b = swipe(k, apart, 0.75, 0.5); assert.equal(b.up, 0); assert.equal(b.down, 0); assert.equal(b.r.x, c.x); assert.equal(b.r.y, c.y);
   }
-  const r = k.step(two(0.5, 0.5)); assert.equal(r.x, c.x); assert.equal(r.y, c.y); assert.equal(r.down, false);
-  for (let i = 0; i < 10; i++) near(k.step(hand(0.5, 0.5)).y, c.y, 0.03);
+  k.step(two(0.5, 0.5), 2);   // cambio de sentido inmediato, sin esperar
+  const u = swipe(k, two, 0.5, 0.25); assert.ok(u.up > 300, String(u.up)); assert.equal(u.down, 0);
 });
 
-test('al deshacer el gesto se puede ir hacia el otro lado; un corte breve conserva la dirección', () => {
-  const k = rig(); k.step(hand(0.5, 0.5), 10); k.step(two(0.5, 0.5), 5);
-  let s = strokes(k, 0.5); assert.ok(s.go(0.7).down < 0);
-  k.step(hand(0.5, 0.7), 5); k.step(two(0.5, 0.7), 4);            // 200 ms: sigue siendo la misma
-  s = strokes(k, 0.7); assert.equal(s.go(0.5).up, 0);
-  k.step(hand(0.5, 0.5), 30); k.step(two(0.5, 0.5), 5);
-  s = strokes(k, 0.5); const r = s.go(0.3); assert.ok(r.up > 240, String(r.up)); assert.equal(r.down, 0);
+test('el rebote al final de una pasada no retrocede; invertir de verdad sin separar los dedos sí', () => {
+  const k = rig(); k.step(hand(0.5, 0.5), 10); k.step(two(0.5, 0.4), 5); swipe(k, two, 0.4, 0.8);
+  assert.equal(swipe(k, two, 0.8, 0.72).up, 0);
+  assert.ok(swipe(k, two, 0.72, 0.4).up > 300);
+});
+
+test('mover la mano abierta con índice y medio pegados no es scroll', () => {
+  const k = rig(); k.step(hand(0.5, 0.5), 10);
+  const r = swipe(k, (x, y) => hand(x, y, 0.9, 'Right', { gap: 0.2 }), 0.5, 0.7); assert.equal(r.down, 0); assert.ok(r.r.y > 0.6);
+});
+
+test('la pinza vale con los otros dedos doblados', () => {
+  const k = rig(); k.step(hand(0.5, 0.5, 0.9, 'Right', { folded: [1, 2, 3], gap: 1.7 }), 10);
+  assert.equal(k.step(hand(0.5, 0.5, 0.2, 'Right', { folded: [1, 2, 3], gap: 1.2 })).down, true);
 });
 
 test('dos dedos quietos no hacen scroll', () => {
@@ -140,7 +151,7 @@ test('pulgar con meñique = un solo clic derecho por gesto, sin clic izquierdo',
 
 test('cerrar el puño no hace clic izquierdo', () => {
   const { step } = rig(); step(hand(0.5, 0.5), 10);
-  assert.equal(step(hand(0.5, 0.5, 0.2, 'Right', { folded: [0, 1, 2, 3] }), 5).down, false);
+  assert.equal(step(hand(0.5, 0.5, 0.2, 'Right', { folded: [0, 1, 2, 3], gap: 0.3 }), 5).down, false);
 });
 
 test('ni el puño ni los dos dedos con el pulgar sobre el meñique dan clic derecho', () => {
@@ -152,15 +163,15 @@ test('ni el puño ni los dos dedos con el pulgar sobre el meñique dan clic dere
 
 test('formar o deshacer los dos dedos con el pulgar cerca del índice no hace clic', () => {
   const { step } = rig(); step(hand(0.5, 0.5), 10);
-  assert.equal(step(hand(0.5, 0.5, 0.2, 'Right', { folded: [2, 3] })).down, false);
+  assert.equal(step(hand(0.5, 0.5, 0.2, 'Right', { folded: [2, 3], gap: 0.3 })).down, false);
 });
 
-test('pasadas saliendo de cámara (como en la grabación real): entrar subiendo no cuenta y el cursor no salta', () => {
-  const k = rig(); k.step(hand(0.5, 0.5), 10); const c = k.step(hand(0.55, 0.45), 30); k.step(null, 15);
-  for (let i = 0; i < 5; i++) {
-    let up = 0, down = 0, r;
-    for (const y of [0.62, 0.55, 0.5, 0.47, 0.46, 0.46, 0.47, 0.5, 0.55, 0.62, 0.7, 0.78, 0.86]) { r = k.step(two(0.5, y)); up += Math.max(0, r.wheel); down += Math.min(0, r.wheel); }
-    assert.equal(up, 0); assert.ok(down < -240, String(down)); near(r.x, c.x, 0.02); near(r.y, c.y, 0.02);
-    k.step(null, 15);
+test('salir de cámara y volver a entrar no mueve el cursor', () => {
+  const k = rig(); k.step(hand(0.5, 0.5), 10); const c = k.step(hand(0.55, 0.45), 30);
+  for (let i = 0; i < 3; i++) {
+    k.step(null, 15); let r;
+    for (const y of [0.7, 0.62, 0.55, 0.5, 0.47, 0.46, 0.46]) r = k.step(two(0.5, y));
+    near(r.x, c.x, 0.02); near(r.y, c.y, 0.02);
+    const a = swipe(k, two, 0.46, 0.8); assert.ok(a.down < -300); assert.equal(a.up, 0);
   }
 });

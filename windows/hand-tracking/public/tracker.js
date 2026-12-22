@@ -297,7 +297,7 @@ function draw(hands, main, body, w, h) {
   $('tip').textContent = !cfg.hands ? 'desactivado' : main ? `x ${main.indexTip.x.toFixed(3)}  y ${main.indexTip.y.toFixed(3)}` : '—';
   $('pinch').textContent = !cfg.hands ? '—' : main ? (main.pinch ? 'SÍ' : 'no') + `  (${main.pinchRatio.toFixed(2)})` : '—';
   $('pinch').className = main && main.pinch ? 'ok' : '';
-  $('mouse').textContent = !(cfg.hands && cfg.mouse) ? 'desactivado' : helper === 'missing' ? 'falta compilar crvr_hand_mouse' : helper === 'blocked' ? 'ventana de administrador: no se puede' : !mouseOut ? 'no veo tu mano' : mouseOut.down ? 'CLIC' : handMouse.scrolling ? 'SCROLL' : handMouse.rightDone ? 'CLIC DERECHO' : 'moviendo';
+  $('mouse').textContent = !(cfg.hands && cfg.mouse) ? 'desactivado' : helper === 'missing' ? 'falta compilar crvr_hand_mouse' : helper === 'blocked' ? 'ventana de administrador: no se puede' : !mouseOut ? 'no veo tu mano' : mouseOut.down ? 'CLIC' : handMouse.touching ? 'SCROLL' : handMouse.scrolling ? 'dedos separados: quieto' : handMouse.rightDone ? 'CLIC DERECHO' : 'moviendo';
   $('mouse').className = cfg.mouse && (helper === 'missing' || helper === 'blocked') ? 'bad' : mouseOut?.down ? 'ok' : '';
   const cm = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}`;
   const hd = body.head;

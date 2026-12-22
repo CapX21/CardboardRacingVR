@@ -34,7 +34,7 @@ El seguimiento de manos y cabeza usa MediaPipe y corre entero en tu PC: el víde
 | Mover la mano abierta | Mueve el cursor |
 | Juntar pulgar e índice | Clic; mantener para arrastrar, dos veces para doble clic |
 | Juntar pulgar y meñique | Clic derecho |
-| Índice y medio estirados, arriba o abajo | Desplazar la página |
+| Índice y medio juntos, arriba o abajo | Desplazar la página; sepáralos para volver sin moverla |
 
 `Ctrl+Alt+H` lo activa y desactiva desde cualquier programa. El mouse de verdad siempre manda, y el clic se suelta si la cámara
 pierde la mano. Corre en el PC para no calentar más el teléfono. Windows no deja controlar así los programas abiertos como

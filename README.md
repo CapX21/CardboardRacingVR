@@ -43,7 +43,7 @@ Hand and head tracking use MediaPipe and run entirely on your PC: the webcam vid
 | Move the open hand | Move the cursor |
 | Pinch thumb and index finger | Left click; hold to drag, twice to double-click |
 | Pinch thumb and little finger | Right click |
-| Index and middle fingers extended, up or down | Scroll |
+| Index and middle fingers together, up or down | Scroll; spread them to move back without scrolling |
 
 `Ctrl+Alt+H` turns it on and off from any program. The physical mouse always wins, and a click is released if the camera loses
 your hand. It runs on the PC so the phone does not get any hotter. Windows does not let it control programs opened as

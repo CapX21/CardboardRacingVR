@@ -1,7 +1,7 @@
-<p align="center"><img src="docs/images/banner.svg" alt="Cardboard Racing VR" width="100%"></p>
+<p align="center"><img src="docs/images/banner.svg" alt="DeskReality" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/CapX21/CardboardRacingVR/actions/workflows/ci.yml"><img src="https://github.com/CapX21/CardboardRacingVR/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/CapX21/DeskReality/actions/workflows/ci.yml"><img src="https://github.com/CapX21/DeskReality/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2bd999" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/PC-Windows%2011%20%C2%B7%20C%2B%2B20-0078d4" alt="Windows 11, C++20">
   <img src="https://img.shields.io/badge/phone-Android%2011%2B%20%C2%B7%20Kotlin-3ddc84" alt="Android 11+, Kotlin">
@@ -9,24 +9,45 @@
 
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
-Put your phone in a Cardboard-style viewer and SteamVR sees it as a headset. Cardboard Racing VR is a full pipeline written
-from scratch for sim racing: a SteamVR driver, a low-latency video link over USB, and an Android app that handles head
-tracking, lens distortion and reprojection.
+**Your whole PC in front of your eyes, using the phone you already own.** Put an Android phone in a Cardboard-style viewer and
+use your Windows desktop on a virtual screen, in your real room through augmented reality, or play SteamVR games. A webcam
+follows your hands, so you can move the mouse, click and scroll with gestures.
+
+DeskReality started as *Cardboard Racing VR*, a SteamVR headset for sim racing. The same low-latency pipeline turned out to be just as
+useful for the rest of the computer, so the project grew into desktop, AR and hand control. SteamVR is still a core part.
+
+[Features](#features) · [Gestures](#hand-gestures) · [Measurements](#measured-not-promised) · [Status](#status) ·
+[How it works](#how-it-works) · [Try it](#try-it)
 
 ![Assetto Corsa running in stereo on a Galaxy S24](docs/images/assetto-corsa.png)
 <p align="center"><sub>Real capture from the phone: Assetto Corsa through SteamVR, 4K stream at 72 fps.</sub></p>
 
-## What it does
+## Features
 
-- **SteamVR games on your phone.** Own OpenVR driver, no third-party streaming app in between.
-- **Your desktop as a virtual screen**, in three ways: fixed in the room, locked in front of your eyes like a drone headset, or
-  floating in your real room in augmented reality.
-- **AR with two cameras at once.** ARCore tracks position with the main camera (6DoF) while the ultra-wide extends the
-  background to 101°. Depth Anything V2 runs on the phone's NPU so each eye sees the room from its own place (Snapdragon 8
-  Gen 3 only).
-- **Hand and head tracking with your webcam** (MediaPipe, 100 % local): your hand becomes a SteamVR controller and leaning
-  moves the view.
-- **Lens calibration from the PC**, with named presets for each viewer.
+| | |
+|---|---|
+| **Virtual desktop** | Your main monitor on a screen fixed in the room, locked in front of your eyes like a drone headset, or floating in your real room. Size, curvature and distance adjust live |
+| **Augmented reality** | ARCore tracks position with the main camera (6DoF) while the ultra-wide extends the background to 101°. Three camera modes trade field of view for tracking |
+| **Depth on the phone** | Depth Anything V2 runs on the phone's NPU, so each eye sees the room from its own place (Snapdragon 8 Gen 3 only) |
+| **Hand control** | Move the Windows mouse, click, drag and scroll with one hand in front of a webcam. In SteamVR, the hand acts as a controller instead |
+| **Head control** | Point with your head on the virtual desktop; lean to move the view in SteamVR |
+| **SteamVR headset** | Own OpenVR driver, NVENC video over USB, and lens correction and reprojection on the phone. No third-party streaming app in between |
+| **Lens calibration** | Guided from the PC, with named presets for each viewer |
+
+Hand and head tracking use MediaPipe and run entirely on your PC: the webcam video never leaves it.
+
+## Hand gestures
+
+| Gesture | Action |
+|---|---|
+| Move the open hand | Move the cursor |
+| Pinch thumb and index finger | Left click; hold to drag, twice to double-click |
+| Pinch thumb and little finger | Right click |
+| Index and middle fingers extended, up or down | Scroll |
+
+`Ctrl+Alt+H` turns it on and off from any program. The physical mouse always wins, and a click is released if the camera loses
+your hand. It runs on the PC so the phone does not get any hotter. Windows does not let it control programs opened as
+administrator. Setup and settings: [hand tracking guide](windows/hand-tracking/LEEME.md) (in Spanish).
 
 ## Measured, not promised
 
@@ -39,29 +60,36 @@ On a Galaxy S24 (Snapdragon) over USB, with an RTX 5070 Laptop:
 | Head tracking | 200 Hz (up to 477 Hz with the built-in sensor fusion) |
 | Stability | 1440p at 72 fps for 30 minutes with 0 dropped frames |
 
+The webcam tracks hands at 20–30 fps depending on the light, and the cursor is interpolated at 125 Hz.
+
 Assetto Corsa was measured with the car parked in the pits. How each number was obtained:
 [phase reports](shared/documentation) (in Spanish).
 
 ## Status
 
-This is a personal project that works on my hardware. It is not a finished product.
+This is a personal project in active development. It works on my hardware and is not a finished product.
 
 | Tested | Not tested yet |
 |---|---|
 | Galaxy S24 (SM-S921U), Android 16 | Other phones |
 | NVIDIA GPU, Windows 11 | AMD and Intel GPUs: not supported, the encoder is NVENC |
 | USB cable | Long sessions: comfort and heat |
+| Mouse gestures with a real hand and a laptop webcam, without the headset | Mouse gestures while wearing the headset |
 | Assetto Corsa, SteamVR, WebXR in Chrome | Frame rate while racing; Assetto Corsa Competizione |
-| Most tests: phone on a desk, checked with captures and logs | Hand controller, head position and AR while wearing the headset |
+| Most tests: phone on a desk, checked with captures and logs | SteamVR hand controller, head position and AR while wearing the headset |
 
-If you try it on another phone, please [open an issue](https://github.com/CapX21/CardboardRacingVR/issues) with the model and
+If you try it on another phone, please [open an issue](https://github.com/CapX21/DeskReality/issues) with the model and
 what happened, even if it failed.
 
 ## How it works
 
 ```mermaid
 flowchart LR
+  W[Webcam] --> T
   subgraph PC [Windows PC]
+    T[Hand and head tracking<br/>MediaPipe] -- mouse, clicks, scroll --> K[Windows desktop]
+    T -- hand and head pose --> D
+    K -- screen capture --> H
     G[Game] --> S[SteamVR]
     S --> D[OpenVR driver]
     D -- shared memory --> H[Host app<br/>NVENC]
@@ -80,14 +108,20 @@ rate even when the game runs slower.
 
 ## Try it
 
-You need Windows 11, an NVIDIA GPU, SteamVR, an Android 11+ phone with USB debugging on, and a Cardboard-style viewer. For AR,
-the viewer must leave the rear cameras uncovered.
+| To use | You need |
+|---|---|
+| Virtual desktop | Windows 11, an NVIDIA GPU, an Android 11+ phone with USB debugging on, a Cardboard-style viewer |
+| AR | Also a phone with ARCore, and a viewer that leaves the rear cameras uncovered |
+| SteamVR games | Also SteamVR |
+| Hand gestures | A webcam, Chrome and [Node.js](https://nodejs.org). They also work without a phone |
+
+The programs inside still carry the original name, *Cardboard Racing VR*.
 
 Build with Visual Studio 2022 (C++ workload), CMake and Android Studio:
 
 ```powershell
-git clone https://github.com/CapX21/CardboardRacingVR.git
-cd CardboardRacingVR
+git clone https://github.com/CapX21/DeskReality.git
+cd DeskReality
 cmake -S windows -B build\windows -G "Visual Studio 17 2022" -A x64
 cmake --build build\windows --config Release
 ```
@@ -103,6 +137,13 @@ cd ..
 
 **Desktop mode:** connect the phone, open `build\windows\desktop-app\Release\CardboardRacingVR.exe` and press
 "Enviar el escritorio al teléfono" (the app's interface is in Spanish).
+
+**Hand gestures:** run this once, then open `Iniciar seguimiento de manos.cmd` in that folder, allow the camera and press
+`Ctrl+Alt+H`.
+
+```powershell
+npm ci --prefix windows\hand-tracking
+```
 
 **SteamVR:** with SteamVR closed, register the driver. The script backs up your SteamVR settings first, sets this headset as the
 active one and turns off the PhoneVR, VRidge and iVRy drivers; `-Restore` undoes it.

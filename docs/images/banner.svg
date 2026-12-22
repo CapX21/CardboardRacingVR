@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-label="Cardboard Racing VR: your phone as a SteamVR headset">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-label="DeskReality: your whole PC in front of your eyes">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0f12"/><stop offset="1" stop-color="#13232a"/></linearGradient>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123c46"/><stop offset="1" stop-color="#2bd999"/></linearGradient>
     <clipPath id="l"><rect x="800" y="70" width="190" height="180" rx="58"/></clipPath>
     <clipPath id="r"><rect x="1010" y="70" width="190" height="180" rx="58"/></clipPath>
-    <g id="road"><rect width="190" height="180" fill="url(#sky)"/><rect y="98" width="190" height="82" fill="#0f1a1e"/><path d="M86 98h18l70 82H16z" fill="#25343a"/><path d="M94 104h2l2 14h-6zM92 128h6l3 20h-12zM88 156h14l3 24H85z" fill="#e8fff6"/><path d="M0 98l36-26 28 18 34-34 40 36 52-20v26z" fill="#0c2a30"/></g>
+    <g id="road"><rect width="200" height="180" fill="#16262c"/><path d="M0 128h200v52H0z" fill="#0f1a1e"/><path d="M0 128h200" stroke="#25343a" stroke-width="2"/><rect x="28" y="42" width="134" height="80" rx="7" fill="url(#sky)" stroke="#e8fff6" stroke-width="2"/><rect x="38" y="53" width="58" height="42" rx="4" fill="#0c2a30"/><rect x="102" y="53" width="50" height="18" rx="4" fill="#0c2a30" opacity=".75"/><rect x="102" y="77" width="50" height="18" rx="4" fill="#0c2a30" opacity=".5"/><rect x="38" y="104" width="114" height="8" rx="4" fill="#0c2a30" opacity=".6"/><path d="M112 88l0 27 7-6 5 11 6-3-5-10 9-1z" fill="#fff" stroke="#0b0f12" stroke-width="2"/></g>
   </defs>
   <rect width="1280" height="320" rx="24" fill="url(#bg)"/>
   <rect x="772" y="44" width="456" height="232" rx="44" fill="#05080a" stroke="#2bd999" stroke-width="3"/>
   <g clip-path="url(#l)"><use href="#road" x="800" y="70"/></g>
   <g clip-path="url(#r)"><use href="#road" x="1003" y="70"/></g>
-  <text x="64" y="138" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="60" font-weight="700" fill="#f2fffa">Cardboard Racing VR</text>
-  <text x="66" y="190" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="27" fill="#9fc4b8">Your Android phone as a SteamVR headset</text>
-  <text x="66" y="238" font-family="Consolas,Menlo,monospace" font-size="20" fill="#2bd999">OpenVR driver · NVENC · MediaCodec · ARCore</text>
+  <text x="64" y="138" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="60" font-weight="700" fill="#f2fffa">DeskReality</text>
+  <text x="66" y="190" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="27" fill="#9fc4b8">Desktop, AR and SteamVR on your phone</text>
+  <text x="66" y="238" font-family="Consolas,Menlo,monospace" font-size="20" fill="#2bd999">Hand gestures · ARCore · OpenVR · NVENC</text>
 </svg>

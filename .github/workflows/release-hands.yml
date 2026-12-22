@@ -50,16 +50,16 @@ jobs:
           $app = "$env:LOCALAPPDATA\Programs\RealityDesk Manos"
           if ((Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru).ExitCode) { throw "install failed" }
           if (-not (Test-Path "$([Environment]::GetFolderPath('Programs'))\RealityDesk Manos.lnk")) { throw "no Start menu shortcut" }
-          Start-Process "$app\RealityDesk Manos.cmd" '--no-open'
+          $window = Start-Process "$app\RealityDesk Manos.cmd" '--no-open' -PassThru
           Start-Sleep 6
           if ((Invoke-WebRequest http://127.0.0.1:47720/).Content -notmatch 'calibStart') { throw "page not served" }
-          $un = Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait -PassThru
+          Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
           if (-not (Test-Path "$app\app\node.exe")) { throw "uninstalled while running" }
-          Get-Process node, crvr_hand_mouse -ErrorAction SilentlyContinue | Where-Object Path -like "$app*" | Stop-Process -Force
+          taskkill /T /F /PID $window.Id   # como cerrar la ventana negra
           Start-Sleep 2
           Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
           Start-Sleep 3
-          if (Test-Path "$app\app") { throw "files left behind" }
+          if (Test-Path $app) { Get-ChildItem $app -Recurse | Select-Object -ExpandProperty FullName; throw "files left behind" }
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: |

@@ -13,7 +13,7 @@ Cómo funciona:
   `models/pose_landmarker_full.task`, 9,4 MB) y el motor WASM (`node_modules/@mediapipe/tasks-vision`) se sirven desde
   esta carpeta, sin pedir nada a Internet.
 * **Independiente.** No toca la app del PC. Si no la abres, nada cambia: no aparece el mando y el visor no se desplaza.
-* **Solo este PC.** Todo escucha en `127.0.0.1`, nada en la red.
+* **Solo este PC.** Todo escucha en `127.0.0.1`, nada en la red, y se rechazan las conexiones de otras páginas web.
 
 ## Usar
 
@@ -46,6 +46,27 @@ Medido en este notebook (ASUS FHD webcam, 1280×720, motor GPU, luz de la habita
 
 **Falta probarlo con el visor puesto.** El centro de la cabeza se calcula con nariz, ojos, orejas y boca para que
 funcione aunque el visor tape los ojos.
+
+## Mouse con la mano
+
+Marca **Usar la mano como mouse de Windows** o pulsa **Ctrl+Alt+H** (activa y desactiva, desde cualquier programa). Lo
+hace todo el PC con la webcam: el teléfono no trabaja más.
+
+* **Mover:** mueve la mano abierta delante de la cámara. El recuadro amarillo equivale a toda la pantalla (monitor
+  principal) y se coloca solo donde tengas la mano; si te sales, te acompaña. Se sigue la base de los dedos, no la punta, porque casi no se mueve al hacer la pinza.
+* **Clic:** junta pulgar e índice y sepáralos. **Arrastrar:** mantén la pinza y mueve. **Doble clic:** dos pinzas seguidas.
+* **Zona:** más pequeña = menos recorrido del brazo; más grande = más precisión.
+* **Si la pinza no hace clic**, sube **Pinza**; si hace clic sola, bájala.
+* **El mouse de verdad manda:** si lo mueves, la mano se aparta 0,8 s.
+* **No se queda pulsado:** el botón se suelta si la cámara pierde la mano, si cierras la ventana o si se cortan los datos.
+* Puedes tapar o minimizar la ventana: el seguimiento sigue.
+* Mientras está activo, las manos no son el mando de SteamVR y el ratón por cabeza de la app del PC espera.
+
+**Limitaciones:** solo botón izquierdo (ni derecho ni rueda). Windows no deja controlar así las ventanas abiertas como
+administrador. Hay que compilar el proyecto de Windows: usa `build/windows/hand-tracking/Release/crvr_hand_mouse.exe`.
+
+**Cómo funciona:** `public/hand-mouse.js` decide posición y botón (pruebas: `npm test`), `server.js` se lo pasa por
+stdin a `crvr_hand_mouse.exe`, y este interpola a 125 Hz y usa `SendInput`.
 
 ## Cabeza en el visor: cómo funciona
 
@@ -188,4 +209,5 @@ Opciones del servidor:
 
 * `--port 47720`: puerto de la página y del WebSocket;
 * `--udp 47721`: puerto UDP de salida;
+* `--mouse-exe ruta`: otro `crvr_hand_mouse.exe`;
 * `--no-open`: no abre Chrome.

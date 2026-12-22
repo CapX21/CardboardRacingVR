@@ -316,11 +316,13 @@ void App::drawDesktop(const host::HostSnapshot& s) {
     bool changed = false;
 
     // Estado y atajos
-    statusDot(st.active ? (st.headMouse || fixed ? theme::kAccent : theme::kWarning) : theme::kTextDim);
+    statusDot(st.active ? (st.headMouse || st.handMouse || fixed ? theme::kAccent : theme::kWarning) : theme::kTextDim);
     if (!st.active)
         ImGui::TextUnformatted("Inactivo: pulsa \"Enviar el escritorio al teléfono\" en la tarjeta de vídeo.");
     else if (fixed)
         ImGui::TextUnformatted("Pantalla fija delante de los ojos: usa el ratón o el touchpad.");
+    else if (st.handMouse)
+        ImGui::TextUnformatted("La mano mueve el ratón (Ctrl+Alt+H para parar): el ratón por cabeza espera.");
     else if (st.headMouse)
         ImGui::TextUnformatted(std::format("Ratón por cabeza activo · cabeza {:+.0f}° / {:+.0f}° · cursor ({}, {})", st.head.yaw,
                                            st.head.pitch, st.cursorX, st.cursorY)

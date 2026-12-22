@@ -20,8 +20,8 @@
   #status { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.75); padding:12px 18px; border-radius:10px; max-width:80%; text-align:center; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
   .card h2 { font-size:14px; margin:0 0 10px; }
-  dl { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:0; }
-  dt { color:var(--dim); } dd { margin:0; font-family: ui-monospace, Consolas, monospace; }
+  dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 12px; margin:0; }
+  aside { min-width:0; } dt { color:var(--dim); } dd { margin:0; min-width:0; overflow-wrap:anywhere; font-family: ui-monospace, Consolas, monospace; }
   .ok { color:var(--ok); } .bad { color:var(--bad); }
   label { display:flex; gap:8px; align-items:center; margin:6px 0; }
   input[type=range] { flex:1; }
@@ -47,6 +47,7 @@
     <div class="card">
       <h2>Qué seguir</h2>
       <label><input type="checkbox" id="useHands"> Manos: mando en SteamVR (apuntar y pinza)</label>
+      <label><input type="checkbox" id="useMouse"> Usar la mano como mouse de Windows (Ctrl+Alt+H)</label>
       <label><input type="checkbox" id="useHead"> Cabeza: inclinarte y acercarte en el visor</label>
       <p class="small">Conduciendo basta con la cabeza (las manos van en el volante). En SteamVR Home, las dos.</p>
     </div>
@@ -55,6 +56,7 @@
       <dl>
         <dt>Punta del índice</dt><dd id="tip">—</dd>
         <dt>Pinza</dt><dd id="pinch">—</dd>
+        <dt>Mouse</dt><dd id="mouse">—</dd>
         <dt>Cabeza</dt><dd id="head">—</dd>
         <dt>Distancia</dt><dd id="dist">—</dd>
         <dt>Fotogramas/s</dt><dd id="fps">—</dd>
@@ -72,6 +74,13 @@
       <label>Pinza <input type="range" id="sens" min="0.15" max="0.45" step="0.01"> <span id="sensVal"></span></label>
       <p class="small">Más alto = la pinza se activa con los dedos más separados. Se suelta al separarlos un 50 % más
         (así no parpadea).</p>
+    </div>
+    <div class="card">
+      <h2>Mouse con la mano</h2>
+      <label><span class="label-w">Zona</span> <input type="range" id="zone" min="0.25" max="0.8" step="0.01"> <span id="zoneVal"></span></label>
+      <p class="small">El recuadro amarillo equivale a toda la pantalla y acompaña a tu mano: más pequeño = menos recorrido; más grande = más
+        precisión. Pinza = clic; mantenida = arrastrar; dos seguidas = doble clic. Si tocas el mouse de verdad, manda él.
+        Mientras está activo, las manos no son el mando de SteamVR.</p>
     </div>
     <div class="card">
       <h2>Cabeza</h2>

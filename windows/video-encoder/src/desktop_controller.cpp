@@ -69,10 +69,11 @@ void DesktopController::onPose(const float q[4], bool recentered) {
             haveRef_ = true;
         }
         const ScreenGeometry g = geometryLocked();
-        const DesktopViewState v = computeDesktopView(ref_, head, settings_.headMouse, settings_.mouse, g);
+        const bool headMouse = settings_.headMouse && !handMouse_.load();
+        const DesktopViewState v = computeDesktopView(ref_, head, headMouse, settings_.mouse, g);
         lastHead_ = v.head;
         hasPose_ = true;
-        if (settings_.headMouse && output_.width() > 0) {
+        if (headMouse && output_.width() > 0) {
             x = output_.left + static_cast<int32_t>(std::lround(v.cursorU * static_cast<float>(output_.width() - 1)));
             y = output_.top + static_cast<int32_t>(std::lround(v.cursorV * static_cast<float>(output_.height() - 1)));
             move = x != lastX_ || y != lastY_;
@@ -91,7 +92,7 @@ DesktopViewState DesktopController::view(const float q[4]) {
         haveRef_ = true;
     }
     const ScreenGeometry g = geometryLocked();
-    const bool headMouse = settings_.headMouse && !headLocked_.load();
+    const bool headMouse = settings_.headMouse && !headLocked_.load() && !handMouse_.load();
     float ru = 0.5f, rv = 0.5f;
     if (!headMouse && output_.width() > 1 && output_.height() > 1) {
         POINT p{};
@@ -108,7 +109,8 @@ DesktopStatus DesktopController::status() const {
     DesktopStatus s;
     s.active = active_.load();
     s.headLocked = headLocked_.load();
-    s.headMouse = settings_.headMouse && !s.headLocked;
+    s.handMouse = handMouse_.load();
+    s.headMouse = settings_.headMouse && !s.headLocked && !s.handMouse;
     s.hasPose = hasPose_;
     s.head = lastHead_;
     s.cursorX = lastX_ == INT32_MIN ? 0 : lastX_;
@@ -129,6 +131,10 @@ void DesktopController::hotkeyLoop() {
             center();
             logInfo("Escritorio: centrado");
         }
+        // crvr_hand_mouse.exe mantiene este evento mientras la mano mueve el mouse (Windows lo borra si se cierra).
+        HANDLE hand = OpenEventW(SYNCHRONIZE, FALSE, L"Local\\CRVR.HandMouse");
+        if (hand) CloseHandle(hand);
+        handMouse_ = hand != nullptr;
         prevM = m;
         prevC = c;
         std::this_thread::sleep_for(std::chrono::milliseconds(15));

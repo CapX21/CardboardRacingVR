@@ -1,51 +1,42 @@
 // Seguimiento de manos y de la cabeza con MediaPipe (Hand Landmarker y Pose Landmarker), 100 % local: modelos y WASM
 // los sirve server.js y el vídeo no sale de este PC.
 import { FilesetResolver, HandLandmarker, PoseLandmarker } from '/vendor/vision_bundle.mjs';
+import { HandMouse, OneEuro } from '/hand-mouse.js';
 
-const PAGE_VERSION = 2;   // el servidor rechaza páginas más antiguas que sigan abiertas
+const PAGE_VERSION = 3;   // el servidor rechaza páginas más antiguas que sigan abiertas
 const $ = (id) => document.getElementById(id);
 const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
 const cfg = {
   mirror: true,          // corrige el espejo: x crece hacia TU derecha (como en un espejo, que es lo natural)
   numHands: 2,
-  pinchOn: 0.28,         // distancia pulgar–índice / tamaño de la palma para activar la pinza…
-  pinchOff: 0.42,        // …y para soltarla (histéresis: no parpadea en el límite)
+  pinchOn: 0.32,         // distancia pulgar–índice / tamaño de la palma para activar la pinza…
+  pinchOff: 0.48,        // …y para soltarla (histéresis: no parpadea en el límite)
   smoothing: true,
-  hands: true,           // seguir las manos (mando en SteamVR)
+  hands: true,           // seguir las manos
+  mouse: false,          // las manos mueven el mouse de Windows en vez de ser el mando de SteamVR
+  zoneSize: 0.4,         // parte de la imagen que equivale a la pantalla entera (menor = menos recorrido, más rápido)
   head: true,            // seguir la posición de la cabeza (inclinarte y acercarte en el visor)
   headGain: 1.0,         // multiplica el desplazamiento lateral y vertical de la cabeza
   depthGain: 1.0,        // multiplica el desplazamiento hacia delante y hacia atrás (0 = sin profundidad)
   hfov: 70,              // campo de visión horizontal de la cámara, en grados (webcams de portátil: 65–80)
 };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('crvr.hands') || '{}')); } catch {}
+// Umbral por defecto anterior: medido con la webcam, dejaba fuera pinzas de verdad
+if (cfg.pinchOn === 0.28) { cfg.pinchOn = 0.32; cfg.pinchOff = 0.48; }
 const save = () => { try { localStorage.setItem('crvr.hands', JSON.stringify(cfg)); } catch {} };
 
-// --- Filtro One Euro (Casiez et al. 2012): suaviza el temblor en reposo sin añadir retraso al mover rápido ---
-class OneEuro {
-  constructor(minCutoff = 1.2, beta = 0.03, dCutoff = 1.0) { Object.assign(this, { minCutoff, beta, dCutoff }); this.x = null; }
-  static alpha(cutoff, dt) { const tau = 1 / (2 * Math.PI * cutoff); return 1 / (1 + tau / dt); }
-  reset() { this.x = null; }
-  filter(v, t) {
-    if (this.x === null) { this.x = v; this.dx = 0; this.t = t; return v; }
-    const dt = Math.max(1e-3, (t - this.t) / 1000); this.t = t;
-    const dx = (v - this.x) / dt;
-    this.dx += OneEuro.alpha(this.dCutoff, dt) * (dx - this.dx);
-    const cutoff = this.minCutoff + this.beta * Math.abs(this.dx);
-    this.x += OneEuro.alpha(cutoff, dt) * (v - this.x);
-    return this.x;
-  }
-}
-
 // --- Conexión con el servidor local (que reenvía por UDP y WebSocket) ---
-let ws = null, wsOk = false, stopped = false, serverBuild = null;
+let helper = '', ws = null, wsOk = false, stopped = false, serverBuild = null;
 function connect() {
   ws = new WebSocket(`ws://${location.host}/ws?role=tracker&v=${PAGE_VERSION}`);
-  ws.onopen = () => { wsOk = true; };
+  ws.onopen = () => { wsOk = true; sendMouseMode(); };
   ws.onmessage = (e) => {
     try {
       const m = JSON.parse(e.data);
       // El servidor se reinició con otra versión: se recarga la página para usar la nueva.
       if (m.type === 'hello' && m.build) { if (serverBuild && m.build !== serverBuild) location.reload(); serverBuild = m.build; }
+      if (m.type === 'toggleMouse') setMouse(!cfg.mouse);   // Ctrl+Alt+H
+      if (m.type === 'mouseHelper') { helper = m.state; }
     } catch {}
   };
   ws.onclose = (e) => {
@@ -57,6 +48,12 @@ function connect() {
 }
 connect();
 const send = (obj) => { if (wsOk && ws.readyState === 1) ws.send(JSON.stringify(obj)); };
+
+// --- Mouse con la mano ---
+const handMouse = new HandMouse();
+let mouseOut = null;
+function sendMouseMode() { handMouse.reset(); mouseOut = null; send({ type: 'mouseMode', on: cfg.hands && cfg.mouse }); }
+function setMouse(on) { cfg.mouse = on; $('useMouse').checked = on; if (on) { cfg.hands = true; $('useHands').checked = true; } save(); sendMouseMode(); }
 
 // Deja la cámara libre para la otra ventana.
 function stop(text) {
@@ -82,8 +79,8 @@ function releaseHands(keep = []) {
   }
 }
 
-function trackHands(now, w, h) {
-  const res = handLm.detectForVideo(video, now);
+function trackHands(source, now, w, h) {
+  const res = handLm.detectForVideo(source, now);
   const hands = [];
   for (let i = 0; i < res.landmarks.length; i++) {
     const lm = res.landmarks[i];
@@ -122,6 +119,10 @@ function trackHands(now, w, h) {
     hands,
   };
   send(msg);
+  if (cfg.mouse) {
+    mouseOut = handMouse.update(hands, cfg, now);
+    send(mouseOut ? { type: 'mouse', x: +mouseOut.x.toFixed(5), y: +mouseOut.y.toFixed(5), down: mouseOut.down } : { type: 'mouse', x: null });
+  }
   window.dispatchEvent(new CustomEvent('crvr-hands', { detail: msg }));
   window.__crvrHands = msg;
   return { hands, main };
@@ -169,8 +170,8 @@ function solveHead(lm, wl, w, h) {
   return [hx / k + T[0], hy / k + T[1], hz / k + T[2]];   // cámara: x a la derecha de la imagen, y abajo, z hacia ti
 }
 
-function trackHead(now, w, h) {
-  const res = poseLm.detectForVideo(video, now);
+function trackHead(source, now, w, h) {
+  const res = poseLm.detectForVideo(source, now);
   const lm = res.landmarks?.[0], wl = res.worldLandmarks?.[0];
   const H = lm && wl ? solveHead(lm, wl, w, h) : null;
   if (!H) {
@@ -224,25 +225,34 @@ async function init() {
   const s = track.getSettings();
   $('camera').textContent = `${track.label || 'cámara'} · ${s.width}×${s.height} @ ${Math.round(s.frameRate || 0)} fps`;
   if (!stopped) setStatus('');
-  (video.requestVideoFrameCallback ? loopVfc : loopRaf)();
+  if (window.MediaStreamTrackProcessor) loopTrack(track).catch((e) => { console.error(e); if (!stopped) setStatus('La cámara se detuvo: recarga la página.'); });
+  else (video.requestVideoFrameCallback ? loopVfc : loopRaf)();
 }
 
+// Lee los fotogramas directamente de la cámara: Chrome deja de avisar de los del <video> cuando otra ventana tapa esta
+// o está minimizada, y el seguimiento tiene que seguir (sobre todo con el mouse).
+async function loopTrack(track) {
+  const reader = new MediaStreamTrackProcessor({ track, maxBufferSize: 1 }).readable.getReader();
+  while (!stopped) {
+    const { value: f, done } = await reader.read();
+    if (done) { if (!stopped) throw new Error('la cámara terminó'); return; }
+    try { process(performance.now(), f, f.displayWidth, f.displayHeight); } finally { f.close(); }
+  }
+}
 function loopVfc() { if (!stopped) video.requestVideoFrameCallback((now) => { process(now); loopVfc(); }); }
 function loopRaf() { if (!stopped) requestAnimationFrame((now) => { if (video.currentTime !== lastVideoTime) { lastVideoTime = video.currentTime; process(now); } loopRaf(); }); }
 
-function process(now) {
+function process(now, source = video, w = video.videoWidth, h = video.videoHeight) {
   if (stopped) return;
   frame++; fpsCount++;
   if (now - fpsT >= 1000) { fps = Math.round(fpsCount * 1000 / (now - fpsT)); fpsCount = 0; fpsT = now; }
-  const w = video.videoWidth, h = video.videoHeight;
   let hands = [], main = null, body = { lm: null, head: null };
-  if (cfg.hands) ({ hands, main } = trackHands(now, w, h)); else releaseHands();
-  if (cfg.head) body = trackHead(now, w, h);
-  draw(hands, main, body);
+  if (cfg.hands) ({ hands, main } = trackHands(source, now, w, h)); else releaseHands();
+  if (cfg.head) body = trackHead(source, now, w, h);
+  if (!document.hidden) draw(hands, main, body, w, h);
 }
 
-function draw(hands, main, body) {
-  const w = video.videoWidth, h = video.videoHeight;
+function draw(hands, main, body, w, h) {
   if (canvas.width !== w) { canvas.width = w; canvas.height = h; }
   video.style.transform = cfg.mirror ? 'scaleX(-1)' : '';  // las coordenadas ya vienen corregidas: el vídeo se refleja igual
   ctx.clearRect(0, 0, w, h);
@@ -259,6 +269,12 @@ function draw(hands, main, body) {
       ctx.strokeStyle = '#78b4ff'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 7); ctx.moveTo(cx - 18, cy); ctx.lineTo(cx + 18, cy); ctx.moveTo(cx, cy - 18); ctx.lineTo(cx, cy + 18); ctx.stroke();
     }
+  }
+  if (cfg.hands && cfg.mouse && handMouse.zone) {
+    // La zona equivale a la pantalla; el punto es donde está el cursor
+    const zw = cfg.zoneSize * w, zh = cfg.zoneSize * h, zx = handMouse.zone[0] * w, zy = handMouse.zone[1] * h;
+    ctx.strokeStyle = '#ffcc33'; ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.strokeRect(zx, zy, zw, zh); ctx.setLineDash([]);
+    if (mouseOut) { ctx.fillStyle = mouseOut.down ? '#3ce6a0' : '#ffcc33'; ctx.beginPath(); ctx.arc(zx + mouseOut.x * zw, zy + mouseOut.y * zh, mouseOut.down ? 14 : 9, 0, 7); ctx.fill(); }
   }
   for (const hand of hands) {
     const P = (i) => [hand.landmarks[i][0] * w, hand.landmarks[i][1] * h];
@@ -279,6 +295,8 @@ function draw(hands, main, body) {
   $('tip').textContent = !cfg.hands ? 'desactivado' : main ? `x ${main.indexTip.x.toFixed(3)}  y ${main.indexTip.y.toFixed(3)}` : '—';
   $('pinch').textContent = !cfg.hands ? '—' : main ? (main.pinch ? 'SÍ' : 'no') + `  (${main.pinchRatio.toFixed(2)})` : '—';
   $('pinch').className = main && main.pinch ? 'ok' : '';
+  $('mouse').textContent = !(cfg.hands && cfg.mouse) ? 'desactivado' : helper === 'missing' ? 'falta compilar crvr_hand_mouse' : helper === 'blocked' ? 'ventana de administrador: no se puede' : !mouseOut ? 'no veo tu mano' : mouseOut.down ? 'CLIC' : 'moviendo';
+  $('mouse').className = cfg.mouse && (helper === 'missing' || helper === 'blocked') ? 'bad' : mouseOut?.down ? 'ok' : '';
   const cm = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}`;
   const hd = body.head;
   $('head').textContent = !cfg.head ? 'desactivado' : hd ? `x ${cm(hd.rel.x)}  y ${cm(hd.rel.y)}  z ${cm(hd.rel.z)} cm` : headLost > 15 ? 'no te veo' : '…';
@@ -301,7 +319,10 @@ const bindRange = (id, key, fmt, after) => {
   $(id + 'Val').textContent = fmt(cfg[key]);
   $(id).oninput = (e) => { cfg[key] = +e.target.value; $(id + 'Val').textContent = fmt(cfg[key]); save(); after?.(); };
 };
-bindCheck('useHands', 'hands');
+bindCheck('useHands', 'hands', () => sendMouseMode());
+$('useMouse').checked = cfg.mouse;
+$('useMouse').onchange = (e) => setMouse(e.target.checked);
+bindRange('zone', 'zoneSize', (v) => `${Math.round(v * 100)} %`);
 bindCheck('useHead', 'head', setZero);
 bindCheck('mirror', 'mirror', setZero);
 bindCheck('smooth', 'smoothing');

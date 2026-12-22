@@ -5,7 +5,8 @@
   "description": "Seguimiento de manos local con MediaPipe Hand Landmarker (cámara del notebook) para Cardboard Racing VR",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "0.10.21",

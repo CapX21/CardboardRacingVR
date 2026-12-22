@@ -29,6 +29,7 @@ struct DesktopStatus {
     bool active = false;       // el vídeo está en modo escritorio
     bool headLocked = false;   // pantalla fija delante (visor de dron): la cabeza no mueve nada
     bool headMouse = false;    // ratón por cabeza en uso (nunca con headLocked)
+    bool handMouse = false;    // la mano mueve el mouse (seguimiento de manos): el ratón por cabeza espera
     bool hasPose = false;
     YawPitch head;             // cabeza respecto a la referencia
     int32_t cursorX = 0, cursorY = 0;  // última posición del cursor (píxeles físicos)
@@ -81,6 +82,7 @@ private:
     std::atomic<bool> centerPending_{true};
     std::atomic<bool> active_{false};
     std::atomic<bool> headLocked_{false};
+    std::atomic<bool> handMouse_{false};  // lo actualiza hotkeyLoop() con el evento de crvr_hand_mouse.exe
     std::thread hotkeys_;
     std::function<void()> centerHandler_;  // protegido por mtx_
 };

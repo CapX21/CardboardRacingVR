@@ -30,6 +30,7 @@ add_subdirectory(video-encoder)
 add_subdirectory(tracking-server)
 add_subdirectory(desktop-app)
 add_subdirectory(steamvr-driver)
+add_subdirectory(hand-tracking)
 
 enable_testing()
 add_subdirectory(tests)

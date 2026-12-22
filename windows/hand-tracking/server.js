@@ -5,6 +5,7 @@
 //
 // La página manda los resultados por WebSocket y este servidor los reenvía a quien quiera usarlos:
 //   · UDP   127.0.0.1:47721  — un datagrama JSON por fotograma (lo más fácil para el driver de SteamVR / C++)
+//   · mouse de Windows: si la página lo activa, por stdin a crvr_hand_mouse.exe (mover el cursor y hacer clic)
 //   · WS    ws://127.0.0.1:47720/ws — los clientes que se conecten reciben lo mismo (útil desde otra web o Node)
 // Formato: LEEME.md.
 //
@@ -59,14 +60,57 @@ async function serve(req, res) {
 }
 
 const http = createServer((req, res) => serve(req, res).catch(() => { res.writeHead(500); res.end(); }));
-const wss = new WebSocketServer({ server: http, path: '/ws' });
+// Los navegadores dejan que cualquier web abra un WebSocket a 127.0.0.1. Desde aquí se puede mover el mouse, así que solo
+// se acepta nuestra propia página (o programas locales, que no mandan Origin).
+const origins = [`http://${HOST}:${PORT}`, `http://localhost:${PORT}`];
+const wss = new WebSocketServer({ server: http, path: '/ws', verifyClient: ({ origin }) => !origin || origins.includes(origin) });
 wss.on('error', () => {});   // los errores del puerto los trata http.on('error')
 const udp = createSocket('udp4');
+
+// --- Mouse de Windows ---
+const helperExe = arg('--mouse-exe', path.join(dir, '..', '..', 'build', 'windows', 'hand-tracking', 'Release', 'crvr_hand_mouse.exe'));
+let helper = null, helperState = 'missing', mouseOn = false;
+const tellPage = (obj) => { if (producer?.readyState === 1) producer.send(JSON.stringify(obj)); };
+const setHelperState = (state) => { if (state !== helperState) { helperState = state; tellPage({ type: 'mouseHelper', state }); } };
+const toHelper = (line) => { if (helper?.stdin.writable) helper.stdin.write(line + '\n'); };
+function startHelper() {
+  const p = spawn(helperExe, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+  p.on('error', () => { helper = null; console.log('[mouse] no está compilado crvr_hand_mouse.exe: el mouse con la mano no funcionará'); setHelperState('missing'); });
+  p.on('exit', () => { if (helper === p) { helper = null; setHelperState('missing'); setTimeout(startHelper, 2000); } });
+  p.stdin.on('error', () => {});
+  let buf = '';
+  p.stdout.on('data', (d) => {
+    buf += d;
+    const lines = buf.split(/\r?\n/); buf = lines.pop();
+    for (const l of lines) {
+      if (l.startsWith('ready')) { setHelperState('ready'); if (l.includes('nohotkey')) console.log('[mouse] Ctrl+Alt+H lo usa otro programa'); if (mouseOn) toHelper('on'); }
+      else if (l === 'hotkey') tellPage({ type: 'toggleMouse' });
+      else if (l === 'blocked') { setHelperState('blocked'); setTimeout(() => { if (helperState === 'blocked') setHelperState('ready'); }, 2000); }
+    }
+  });
+  helper = p;
+}
+function setMouseOn(on) {
+  if (on === mouseOn) return;
+  mouseOn = on;
+  toHelper(on ? 'on' : 'off');
+  console.log(`[mouse] ${on ? 'la mano mueve el mouse (Ctrl+Alt+H para parar)' : 'desactivado'}`);
+}
+// Devuelve true si el mensaje era del mouse (no se reenvía a nadie).
+function handleMouse(text) {
+  if (!text.startsWith('{"type":"mouse')) return false;
+  try {
+    const m = JSON.parse(text);
+    if (m.type === 'mouseMode') setMouseOn(m.on === true);
+    else if (mouseOn) toHelper(Number.isFinite(m.x) && Number.isFinite(m.y) ? `m ${m.x} ${m.y} ${m.down === true ? 1 : 0}` : 'n');
+  } catch {}
+  return true;
+}
 
 let producer = null;   // la página con la cámara
 let messages = 0, lastLog = Date.now(), lastHands = '', lastHead = '';
 const BUILD = String(Date.now());   // cambia en cada arranque: las páginas abiertas se recargan con la versión nueva
-const PAGE_VERSION = 2;            // páginas más antiguas (sin cabeza) se rechazan sin echar a la actual
+const PAGE_VERSION = 3;            // páginas más antiguas (sin mouse) se rechazan sin echar a la actual
 
 wss.on('connection', (ws, req) => {
   const role = new URL(req.url, `http://${HOST}`).searchParams.get('role');
@@ -75,12 +119,15 @@ wss.on('connection', (ws, req) => {
     if (v < PAGE_VERSION) { ws.close(4002, 'página antigua: ciérrala o recárgala'); return; }
     if (producer) producer.close(4000, 'otra página de seguimiento tomó el relevo');
     ws.send(JSON.stringify({ type: 'hello', v: 1, build: BUILD }));
+    ws.send(JSON.stringify({ type: 'mouseHelper', state: helperState }));
     producer = ws;
     console.log('[manos] página de seguimiento conectada');
-    ws.on('close', () => { if (producer === ws) { producer = null; console.log('[manos] página de seguimiento desconectada'); } });
+    ws.on('close', () => { if (producer === ws) { producer = null; setMouseOn(false); console.log('[manos] página de seguimiento desconectada'); } });
     ws.on('message', (data) => {
       const text = data.toString();
-      udp.send(text, UDP_PORT, HOST);
+      if (ws !== producer || handleMouse(text)) return;
+      // Con el mouse activo las manos no llegan al driver: si no, cada pinza sería también el gatillo en SteamVR.
+      if (!(mouseOn && /^\{"type":"(hands|pinch)"/.test(text))) udp.send(text, UDP_PORT, HOST);
       for (const c of wss.clients) if (c !== ws && c.readyState === 1) c.send(text);
       messages++;
       try {
@@ -116,6 +163,7 @@ function openWindow(url) {
 http.listen(PORT, HOST, () => {
   console.log(`[manos] página: ${URL_PAGE}`);
   console.log(`[manos] salida: UDP ${HOST}:${UDP_PORT} y ws://${HOST}:${PORT}/ws`);
+  startHelper();
   openWindow(URL_PAGE);
 });
 http.on('error', async (e) => {

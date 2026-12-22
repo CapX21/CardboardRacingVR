@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/banner.svg" alt="Cardboard Racing VR" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/capr21/CardboardRacingVR/actions/workflows/ci.yml"><img src="https://github.com/capr21/CardboardRacingVR/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/CapX21/CardboardRacingVR/actions/workflows/ci.yml"><img src="https://github.com/CapX21/CardboardRacingVR/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2bd999" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/PC-Windows%2011%20%C2%B7%20C%2B%2B20-0078d4" alt="Windows 11, C++20">
   <img src="https://img.shields.io/badge/phone-Android%2011%2B%20%C2%B7%20Kotlin-3ddc84" alt="Android 11+, Kotlin">
@@ -54,7 +54,7 @@ This is a personal project that works on my hardware. It is not a finished produ
 | Assetto Corsa, SteamVR, WebXR in Chrome | Frame rate while racing; Assetto Corsa Competizione |
 | Most tests: phone on a desk, checked with captures and logs | Hand controller, head position and AR while wearing the headset |
 
-If you try it on another phone, please [open an issue](https://github.com/capr21/CardboardRacingVR/issues) with the model and
+If you try it on another phone, please [open an issue](https://github.com/CapX21/CardboardRacingVR/issues) with the model and
 what happened, even if it failed.
 
 ## How it works
@@ -86,7 +86,7 @@ the viewer must leave the rear cameras uncovered.
 Build with Visual Studio 2022 (C++ workload), CMake and Android Studio:
 
 ```powershell
-git clone https://github.com/capr21/CardboardRacingVR.git
+git clone https://github.com/CapX21/CardboardRacingVR.git
 cd CardboardRacingVR
 cmake -S windows -B build\windows -G "Visual Studio 17 2022" -A x64
 cmake --build build\windows --config Release
@@ -131,7 +131,7 @@ Good places to start reading: [architecture](shared/documentation/02-arquitectur
 
 ## Credits
 
-Made by [Fernando Caprile](https://github.com/capr21), with much of the code written with the help of Claude (Anthropic).
+Made by [Fernando Caprile](https://github.com/CapX21), with much of the code written with the help of Claude (Anthropic).
 
 Thanks to Dear ImGui, OpenVR, nv-codec-headers, doctest, ONNX Runtime, MediaPipe and Depth Anything V2.
 [ALVR](https://github.com/alvr-org/ALVR) was a reference for how a streaming driver fits into SteamVR; no code was taken from it.

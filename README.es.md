@@ -44,7 +44,7 @@ Es un proyecto personal que funciona con mi equipo, no un producto terminado.
   el mando de mano, la posición de la cabeza y la RA con el visor puesto.
 - **No compatible:** GPU de AMD o Intel, porque el codificador es NVENC.
 
-Si lo pruebas en otro teléfono, [abre una incidencia](https://github.com/capr21/CardboardRacingVR/issues) con el modelo y lo que
+Si lo pruebas en otro teléfono, [abre una incidencia](https://github.com/CapX21/CardboardRacingVR/issues) con el modelo y lo que
 pasó, aunque no haya funcionado.
 
 ## Probarlo
@@ -65,5 +65,5 @@ Las órdenes para compilar están en el [README en inglés](README.md#try-it). D
 [Guía de simuladores](shared/documentation/05-guia-simuladores.md) ·
 [Cámaras simultáneas](shared/documentation/CAMARAS-SIMULTANEAS.md)
 
-Hecho por [Fernando Caprile](https://github.com/capr21), con buena parte del código escrita con ayuda de Claude (Anthropic).
+Hecho por [Fernando Caprile](https://github.com/CapX21), con buena parte del código escrita con ayuda de Claude (Anthropic).
 Licencia [MIT](LICENSE); lo de terceros conserva la suya: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

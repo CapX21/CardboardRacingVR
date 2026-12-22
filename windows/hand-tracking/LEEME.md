@@ -71,8 +71,8 @@ hace todo el PC con la webcam: el teléfono no trabaja más.
 **Limitaciones:** no se puede arrastrar con el botón derecho. Windows no deja controlar así las ventanas abiertas como
 administrador. Hay que compilar el proyecto de Windows: usa `build/windows/hand-tracking/Release/crvr_hand_mouse.exe`.
 
-**Paquete sin instalar nada:** `release/package.mjs` crea un ZIP con todo dentro, y `.github/workflows/release-hands.yml` lo
-hace en GitHub y lo deja en un release en borrador.
+**Paquete sin instalar nada:** `release/package.mjs` crea un ZIP con todo dentro y `release/installer.iss` un instalador.
+`.github/workflows/release-hands.yml` los hace en GitHub, los prueba y los deja en un release en borrador.
 
 **Cómo funciona:** `public/calibration.js` calcula los límites, `public/hand-mouse.js` decide posición y botón (pruebas: `npm test`), `server.js` se lo pasa por
 stdin a `crvr_hand_mouse.exe`, y este interpola a 125 Hz y usa `SendInput`.

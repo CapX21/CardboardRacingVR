@@ -6,8 +6,8 @@ ESPAÑOL
 -------
 Necesitas: Windows 10 u 11 de 64 bits, una webcam y Chrome o Edge. No hace falta visor ni teléfono.
 
-1. Extrae el ZIP entero (clic derecho, "Extraer todo").
-2. Abre "RealityDesk Manos.cmd". Windows puede avisar de que el editor es desconocido: el programa no está firmado.
+1. Con el instalador: ábrelo desde el menú Inicio. Con el ZIP: extráelo entero (clic derecho, "Extraer todo").
+2. Con el ZIP, abre "RealityDesk Manos.cmd". Windows puede avisar de que el editor es desconocido: el programa no está firmado.
    Si lo descargaste de la página de arriba, elige "Más información" y "Ejecutar de todas formas". Si no, no lo abras.
 3. Permite la cámara y pulsa "Calibrar". Es un minuto.
 4. Al final elige "Guardar y usar la mano". Ctrl+Alt+H la activa y la desactiva en cualquier momento.
@@ -17,7 +17,8 @@ Necesitas: Windows 10 u 11 de 64 bits, una webcam y Chrome o Edge. No hace falta
   Pulgar con meñique                   Clic derecho
   Índice y medio juntos, arriba/abajo  Scroll (sepáralos para volver sin mover la página)
 
-El mouse de verdad siempre manda. Para salir, cierra la ventana negra. Para desinstalar, borra la carpeta.
+El mouse de verdad siempre manda. Para salir, cierra la ventana negra (está minimizada en la barra de tareas).
+Para desinstalar: Configuración > Aplicaciones, o borra la carpeta si usaste el ZIP.
 Privacidad: el vídeo no sale de tu PC, no se guarda, y el programa solo escucha dentro de tu equipo (127.0.0.1).
 Limitaciones: no controla ventanas abiertas como administrador y puede fallar con poca luz.
 
@@ -25,8 +26,8 @@ ENGLISH
 -------
 You need: 64-bit Windows 10 or 11, a webcam, and Chrome or Edge. No headset or phone needed. The interface is in Spanish for now.
 
-1. Extract the whole ZIP (right click, "Extract all").
-2. Open "RealityDesk Manos.cmd". Windows may warn about an unknown publisher because the program is not signed.
+1. Installer: open it from the Start menu. ZIP: extract it all (right click, "Extract all").
+2. ZIP only: open "RealityDesk Manos.cmd". Windows may warn about an unknown publisher because the program is not signed.
    If you downloaded it from the page above, choose "More info" and "Run anyway". Otherwise, do not open it.
 3. Allow the camera and press "Calibrar" (calibrate). It takes a minute.
 4. Choose "Guardar y usar la mano" (save and use my hand). Ctrl+Alt+H turns it on and off at any time.
@@ -36,6 +37,7 @@ You need: 64-bit Windows 10 or 11, a webcam, and Chrome or Edge. No headset or p
   Thumb + little finger                      Right click
   Index and middle together, up or down      Scroll (spread them to move back without scrolling)
 
-Your real mouse always wins. To quit, close the black window. To uninstall, delete the folder.
+Your real mouse always wins. To quit, close the black window (minimised in the taskbar).
+To uninstall: Settings > Apps, or delete the folder if you used the ZIP.
 Privacy: video never leaves your PC and is not saved. The program only listens inside your computer (127.0.0.1).
 Known limits: it cannot control windows running as administrator, and low light makes it less reliable.

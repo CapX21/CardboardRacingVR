@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeIcon } from './icon.mjs';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), repo = path.join(src, '..', '..');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
@@ -26,6 +27,7 @@ for (const f of ['server.js', 'package.json', 'public', 'models']) put(path.join
 for (const f of ['package.json', 'index.js', 'wrapper.mjs', 'LICENSE', 'lib']) put(path.join(src, 'node_modules/ws', f), path.join(app, 'node_modules/ws', f));
 for (const f of ['package.json', 'vision_bundle.mjs', 'wasm/vision_wasm_internal.js', 'wasm/vision_wasm_internal.wasm']) put(path.join(src, 'node_modules/@mediapipe/tasks-vision', f), path.join(app, 'node_modules/@mediapipe/tasks-vision', f));
 put(exe, path.join(app, 'crvr_hand_mouse.exe'));
+writeIcon(path.join(root, 'icon.ico'));
 put(path.join(nodeDir, 'node.exe'), path.join(app, 'node.exe'));
 put(path.join(repo, 'LICENSE'), path.join(root, 'licenses', 'RealityDesk - MIT.txt'));
 put(path.join(src, 'licenses', 'Apache-2.0.txt'), path.join(root, 'licenses', 'MediaPipe - Apache-2.0.txt'));
@@ -53,5 +55,4 @@ const zip = path.join(out, `${name}.zip`);
 rmSync(zip, { force: true });
 execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-a', '-cf', zip, '-C', out, name]);
 const sha = createHash('sha256').update(readFileSync(zip)).digest('hex');
-writeFileSync(`${zip}.sha256`, `${sha}  ${name}.zip\n`);
 console.log(`${zip}\n${files.length} archivos, ${(statSync(zip).size / 1e6).toFixed(1)} MB, sin fotos ni datos personales\nSHA-256 ${sha}`);

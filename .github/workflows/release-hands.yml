@@ -1,4 +1,4 @@
-# Crea el ZIP de "RealityDesk Manos" desde el código público y lo deja en un release BORRADOR: solo lo ve el dueño del
+# Crea el instalador y el ZIP de "RealityDesk Manos" desde el código público y los deja en un release BORRADOR: solo lo ve el dueño del
 # repositorio hasta que pulse "Publish release". Se lanza a mano (Actions → Release hands → Run workflow).
 name: Release hands
 on:
@@ -40,14 +40,48 @@ jobs:
           node --test
           if ($LASTEXITCODE) { exit 1 }
           node release/package.mjs --version $env:VERSION --node "$env:GITHUB_WORKSPACE\.node\$env:NODE"
+          if ($LASTEXITCODE) { exit 1 }
+          $src = "$env:GITHUB_WORKSPACE\build\release\RealityDesk-Manos-$env:VERSION-win-x64"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$env:VERSION" "/DNumeric=$($env:VERSION.Split('-')[0])" "/DSource=$src" release\installer.iss
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Install, run and uninstall it
+        run: |
+          $setup = (Get-Item build/release/*-setup.exe).FullName
+          $app = "$env:LOCALAPPDATA\Programs\RealityDesk Manos"
+          if ((Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru).ExitCode) { throw "install failed" }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Programs'))\RealityDesk Manos.lnk")) { throw "no Start menu shortcut" }
+          Start-Process "$app\RealityDesk Manos.cmd" '--no-open'
+          Start-Sleep 6
+          if ((Invoke-WebRequest http://127.0.0.1:47720/).Content -notmatch 'calibStart') { throw "page not served" }
+          $un = Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait -PassThru
+          if (-not (Test-Path "$app\app\node.exe")) { throw "uninstalled while running" }
+          Get-Process node, crvr_hand_mouse -ErrorAction SilentlyContinue | Where-Object Path -like "$app*" | Stop-Process -Force
+          Start-Sleep 2
+          Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 3
+          if (Test-Path "$app\app") { throw "files left behind" }
       - uses: actions/attest-build-provenance@v2
         with:
-          subject-path: build/release/*.zip
+          subject-path: |
+            build/release/*.zip
+            build/release/*-setup.exe
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $tag = "hands-v$env:VERSION"
+          $setup = Get-Item build/release/*-setup.exe
           $zip = Get-Item build/release/*.zip
-          $sha = (Get-FileHash $zip).Hash.ToLower()
-          (Get-Content windows/hand-tracking/release/NOTES.md -Raw).Replace('@SHA256@', $sha).Replace('@ZIP@', $zip.Name) | Set-Content notes.md
-          gh release create "hands-v$env:VERSION" $zip "$zip.sha256" --draft --prerelease --target $env:GITHUB_SHA --title "RealityDesk Manos $env:VERSION" --notes-file notes.md
+          $notes = (Get-Content windows/hand-tracking/release/NOTES.md -Raw).Replace('@EXE@', $setup.Name).Replace('@ZIP@', $zip.Name)
+          $notes.Replace('@SHA_EXE@', (Get-FileHash $setup).Hash.ToLower()).Replace('@SHA_ZIP@', (Get-FileHash $zip).Hash.ToLower()) | Set-Content notes.md
+          # Un borrador con la misma versión se actualiza; algo ya publicado no se toca
+          $old = gh api "repos/$env:GITHUB_REPOSITORY/releases" | ConvertFrom-Json | Where-Object tag_name -eq $tag
+          if ($old -and -not $old.draft) { throw "$tag is already published: use a new version" }
+          if ($old) {
+            foreach ($a in $old.assets) { gh api -X DELETE "repos/$env:GITHUB_REPOSITORY/releases/assets/$($a.id)" }
+            gh release upload $tag $setup $zip
+            if ($LASTEXITCODE) { exit 1 }
+            gh release edit $tag --draft --prerelease --target $env:GITHUB_SHA --notes-file notes.md
+          } else {
+            gh release create $tag $setup $zip --draft --prerelease --target $env:GITHUB_SHA --title "RealityDesk Manos $env:VERSION" --notes-file notes.md
+          }

@@ -101,7 +101,9 @@ int main(int argc, char** argv) {
     int seconds = 30;
     std::string csv;
     bool useAdb = true, autoPair = false, startApp = false;
+    uint16_t portBase = 0;
     std::vector<proto::SetParam> params;  // --set clave=valor: se envían al teléfono al conectar
+    std::vector<std::pair<int, proto::SetParam>> timed;  // --at N clave=número: se envía a los N s de empezar a medir
     bool video = false;
     video::StreamSettings vs;
     int pressAtSecond = 0;   // --system-button-at N: pulsa el botón de sistema del mando virtual a los N s
@@ -157,9 +159,18 @@ int main(int argc, char** argv) {
         else if (a == "--seconds" && i + 1 < argc) seconds = std::stoi(argv[++i]);
         else if (a == "--csv" && i + 1 < argc) csv = argv[++i];
         else if (a == "--no-adb") useAdb = false;
+        else if (a == "--port-base" && i + 1 < argc) portBase = static_cast<uint16_t>(std::stoi(argv[++i]));  // con --no-adb: convivir con la app abierta
         else if (a == "--auto-pair") autoPair = true;
         else if (a == "--start-app") startApp = true;
-        else if (a == "--set" && i + 1 < argc) {
+        else if (a == "--at" && i + 2 < argc) {
+            const int at = std::stoi(argv[++i]);
+            const std::string kv = argv[++i];
+            const auto eq = kv.find('=');
+            if (eq == std::string::npos) return print("--at requiere segundos clave=valor"), 1;
+            const std::string key = kv.substr(0, eq), value = kv.substr(eq + 1);
+            timed.emplace_back(at, value == "true" || value == "false" ? proto::SetParam::ofBool(key, value == "true")
+                                                                       : proto::SetParam::ofNumber(key, std::strtod(value.c_str(), nullptr)));
+        } else if (a == "--set" && i + 1 < argc) {
             const std::string kv = argv[++i];
             const auto eq = kv.find('=');
             if (eq == std::string::npos) return print("--set requiere clave=valor"), 1;
@@ -170,8 +181,8 @@ int main(int argc, char** argv) {
             else if (!value.empty() && end && *end == '\0') params.push_back(proto::SetParam::ofNumber(key, num));
             else params.push_back(proto::SetParam::ofString(key, value));
         } else {
-            print("uso: crvr_probe [--mode usb|wifi] [--seconds N] [--csv ruta] [--no-adb] [--auto-pair] [--start-app] "
-                  "[--set clave=valor]... [--video 2560x1440@72] [--codec hevc|h264] [--bitrate 40000] [--preset 1-7] [--no-world-lock] "
+            print("uso: crvr_probe [--mode usb|wifi] [--seconds N] [--csv ruta] [--no-adb [--port-base N]] [--auto-pair] [--start-app] "
+                  "[--set clave=valor]... [--at N clave=valor]... [--video 2560x1440@72] [--codec hevc|h264] [--bitrate 40000] [--preset 1-7] [--no-world-lock] "
                   "[--steamvr] [--desktop|--fixed|--ar [--no-head-mouse] [--curvature 0-1] [--screen-deg 20-150] "
                   "[--distance 0.6-4]]");
             return 1;
@@ -193,6 +204,12 @@ int main(int argc, char** argv) {
     cfg.hostId = identity.hostId;
     cfg.hostName = identity.hostName;
     cfg.pairingFile = identity.pairingFile;
+    if (portBase) {
+        cfg.controlPort = portBase;
+        cfg.trackingPort = static_cast<uint16_t>(portBase + 1);
+        cfg.videoPort = static_cast<uint16_t>(portBase + 2);
+        cfg.discoveryPort = 0;
+    }
     host::HostServer server(cfg);
     video::VideoStreamer streamer;
     host::DriverBridge bridge;
@@ -306,6 +323,11 @@ int main(int argc, char** argv) {
             paramsSentForSession = s.sessionId;
         }
         maxPackets = s.stats.packets;
+        for (auto it = timed.begin(); it != timed.end();) {
+            if (std::chrono::steady_clock::now() - t0 < std::chrono::seconds(it->first)) { ++it; continue; }
+            server.sendParam(it->second);
+            it = timed.erase(it);
+        }
         if (steamvr && pressAtSecond > 0 &&
             std::chrono::steady_clock::now() - t0 >= std::chrono::seconds(pressAtSecond) && !pressed) {
             pressed = true;

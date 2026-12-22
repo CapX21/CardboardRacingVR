@@ -331,12 +331,13 @@ class VrRenderer(private val source: Source) {
         GLES20.glViewport(0, 0, width, height)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        if (cfg != null && (cfg.ar || cfg.headLocked)) {
+        val flatScreen = cfg != null && (cfg.ar || cfg.headLocked)
+        if (cfg != null && flatScreen && !(calibration && calibrationLens != null)) {
             if (cfg.headLocked) drawHeadLocked(cfg, hasFrame = currentFrame >= 0)
             else drawAr(cfg, expectedPresentNs, hasFrame = currentFrame >= 0)
             if (currentFrame >= 0 && !currentFrameShown && times[0] > 0) pcToPresentMs.add((expectedPresentNs - times[0]) / 1e6f)
             if (currentFrame >= 0) currentFrameShown = true
-        } else if (cfg != null && currentFrame >= 0) {
+        } else if (cfg != null && !flatScreen && currentFrame >= 0) {
             val sampleNs = source.currentPose(qNow, wNow)
             val reproject = cfg.reprojection && sampleNs > 0
             if (reproject) {
@@ -350,7 +351,8 @@ class VrRenderer(private val source: Source) {
             if (!currentFrameShown && times[0] > 0) pcToPresentMs.add((expectedPresentNs - times[0]) / 1e6f)
             currentFrameShown = true
         } else if (calibration) {
-            // Sin vídeo: solo la rejilla de calibración sobre fondo oscuro.
+            // Sin vídeo, o con la pantalla en RA o fija delante (no pasan por drawLens): solo el patrón sobre fondo oscuro.
+            if (cfg?.ar == true) trackAr(arCamera?.latest, expectedPresentNs) // al cerrar el asistente, el fondo tiene que seguir en su sitio
             val l = calibrationLens
             if (l != null) {
                 delta.fill(0f); delta[0] = 1f; delta[4] = 1f; delta[8] = 1f
@@ -470,9 +472,8 @@ class VrRenderer(private val source: Source) {
      *  · la pantalla es la del PC, delante de la referencia tomada al centrar, y se ve desde la posición real de la
      *    cabeza (ARCore), con estéreo por ojo.
      */
-    private fun drawAr(cfg: Config, expectedPresentNs: Long, hasFrame: Boolean) {
-        val cam = arCamera
-        val snap = cam?.latest
+    /** Seguimiento de la RA: casa el giro del teléfono con el de ARCore y sitúa la cabeza. Devuelve el giro de la cabeza. */
+    private fun trackAr(snap: ArCamera.Snapshot?, expectedPresentNs: Long): FloatArray {
         if (snap != null && snap.timestampNs != lastCamTs) { lastCamTs = snap.timestampNs; camFrames++ }
         snap?.ultra?.let { if (it.timestampNs != lastUltraTs) { lastUltraTs = it.timestampNs; ultraFrames++ } }
         val sampleNs = source.currentPose(qNow, wNow)
@@ -489,15 +490,20 @@ class VrRenderer(private val source: Source) {
         arTracking = snap?.tracking == true
         val wide = snap?.wide == true
         if (wide) headPos = refPos.copyOf() // sin posición
-        val a = if (wide) NO_TURN else align.value
-        val camRel = if (snap != null && a != null) ArMath.mul(ArMath.conj(ArMath.mul(a, snap.qCamera)), head) else null
-
         // Referencia de la pantalla: al empezar y con cada recentrado (la misma muestra con la que recentra el PC).
         if (sampleNs > 0 && (qRef == null || seenRecenter != recenterCount)) {
             seenRecenter = recenterCount
             qRef = ArMath.referenceFrom(qNow)
             refPos = headPos.copyOf()
         }
+        return head
+    }
+
+    private fun drawAr(cfg: Config, expectedPresentNs: Long, hasFrame: Boolean) {
+        val snap = arCamera?.latest
+        val head = trackAr(snap, expectedPresentNs)
+        val a = if (snap?.wide == true) NO_TURN else align.value
+        val camRel = if (snap != null && a != null) ArMath.mul(ArMath.conj(ArMath.mul(a, snap.qCamera)), head) else null
         val ref = qRef ?: floatArrayOf(0f, 0f, 0f, 1f)
         val refInv = ArMath.conj(ref)
         val qRel = ArMath.mul(refInv, head)

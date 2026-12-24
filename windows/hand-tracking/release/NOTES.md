@@ -35,7 +35,7 @@ Prefer not to install? Extract `@ZIP@` and open `RealityDesk Manos.cmd`. The "So
 | Camera | Built-in webcam, 1280×720, 20–30 fps depending on the light |
 | System | Windows 11 Home, Chrome 159 |
 
-This is the only PC it has been tested on, not the minimum requirement. The gestures were tuned with a real hand there; the calibration wizard is new and has only been tested with simulated hands so far. If you try it on another PC, please [tell us how it went](https://github.com/CapX21/RealityDesk/issues).
+This is the only PC it has been tested on, not the minimum requirement. The gestures were tuned with a real hand there; the calibration wizard is new and has only been tested with simulated hands so far. If you try it on another PC, please [tell us how it went](https://github.com/bycaphub/RealityDesk/issues).
 
 **Privacy:** video never leaves your PC and is not saved. The program only listens inside your computer.
 

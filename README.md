@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/banner.svg" alt="RealityDesk" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/CapX21/RealityDesk/actions/workflows/ci.yml"><img src="https://github.com/CapX21/RealityDesk/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/bycaphub/RealityDesk/actions/workflows/ci.yml"><img src="https://github.com/bycaphub/RealityDesk/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2bd999" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/PC-Windows%2011%20%C2%B7%20C%2B%2B20-0078d4" alt="Windows 11, C++20">
   <img src="https://img.shields.io/badge/phone-Android%2011%2B%20%C2%B7%20Kotlin-3ddc84" alt="Android 11+, Kotlin">
@@ -78,7 +78,7 @@ This is a personal project in active development. It works on my hardware and is
 | Assetto Corsa, SteamVR, WebXR in Chrome | Frame rate while racing; Assetto Corsa Competizione |
 | Most tests: phone on a desk, checked with captures and logs | SteamVR hand controller, head position and AR while wearing the headset |
 
-If you try it on another phone, please [open an issue](https://github.com/CapX21/RealityDesk/issues) with the model and
+If you try it on another phone, please [open an issue](https://github.com/bycaphub/RealityDesk/issues) with the model and
 what happened, even if it failed.
 
 ## How it works
@@ -120,7 +120,7 @@ The programs inside still carry the original name, *Cardboard Racing VR*.
 Build with Visual Studio 2022 (C++ workload), CMake and Android Studio:
 
 ```powershell
-git clone https://github.com/CapX21/RealityDesk.git
+git clone https://github.com/bycaphub/RealityDesk.git
 cd RealityDesk
 cmake -S windows -B build\windows -G "Visual Studio 17 2022" -A x64
 cmake --build build\windows --config Release
@@ -137,6 +137,11 @@ cd ..
 
 **Desktop mode:** connect the phone, open `build\windows\desktop-app\Release\CardboardRacingVR.exe` and press
 "Enviar el escritorio al teléfono" (the app's interface is in Spanish).
+
+> [!WARNING]
+> **Prefer the USB cable.** The optional Wi-Fi mode is not encrypted: anyone on the same network could see the image from your PC,
+> or interrupt it. Use it only on a private network you trust, never on public Wi-Fi. In USB mode the app only listens inside your
+> computer.
 
 **Hand gestures:** run this once, then open `Iniciar seguimiento de manos.cmd` in that folder, allow the camera and press
 `Ctrl+Alt+H`.
@@ -172,7 +177,7 @@ Good places to start reading: [architecture](shared/documentation/02-arquitectur
 
 ## Credits
 
-Made by [Fernando Caprile](https://github.com/CapX21), with much of the code written with the help of Claude (Anthropic).
+Made by [Fernando Caprile](https://github.com/bycaphub), with much of the code written with the help of Claude (Anthropic).
 
 Thanks to Dear ImGui, OpenVR, nv-codec-headers, doctest, ONNX Runtime, MediaPipe and Depth Anything V2.
 [ALVR](https://github.com/alvr-org/ALVR) was a reference for how a streaming driver fits into SteamVR; no code was taken from it.

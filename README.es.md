@@ -66,7 +66,7 @@ Es un proyecto personal en desarrollo activo. Funciona con mi equipo y no es un 
   los gestos del mouse, el mando de mano, la posición de la cabeza y la RA con el visor puesto.
 - **No compatible:** GPU de AMD o Intel, porque el codificador es NVENC.
 
-Si lo pruebas en otro teléfono, [abre una incidencia](https://github.com/CapX21/RealityDesk/issues) con el modelo y lo que
+Si lo pruebas en otro teléfono, [abre una incidencia](https://github.com/bycaphub/RealityDesk/issues) con el modelo y lo que
 pasó, aunque no haya funcionado.
 
 ## Probarlo
@@ -76,6 +76,8 @@ el nombre original, *Cardboard Racing VR*. Después:
 
 - **Escritorio:** conecta el teléfono con la depuración USB activada, abre `build\windows\desktop-app\Release\CardboardRacingVR.exe`
   y pulsa "Enviar el escritorio al teléfono". Detalles: [modo escritorio](shared/documentation/MODO-ESCRITORIO.md).
+  **Mejor por cable USB:** el modo Wi-Fi, opcional, no va cifrado. Alguien en la misma red podría ver la imagen de tu PC o cortarla.
+  Úsalo solo en una red privada de confianza, nunca en un Wi-Fi público. Por USB la app solo escucha dentro de tu PC.
 - **Gestos:** ejecuta una vez `npm ci --prefix windows\hand-tracking`, abre `Iniciar seguimiento de manos.cmd` en esa carpeta,
   permite la cámara y pulsa `Ctrl+Alt+H`. También funcionan sin teléfono.
 - **SteamVR:** con SteamVR cerrado, ejecuta `tools\steamvr-setup.ps1`. Guarda antes una copia de tus ajustes, pone este visor como
@@ -90,5 +92,5 @@ el nombre original, *Cardboard Racing VR*. Después:
 [Guía de simuladores](shared/documentation/05-guia-simuladores.md) ·
 [Cámaras simultáneas](shared/documentation/CAMARAS-SIMULTANEAS.md)
 
-Hecho por [Fernando Caprile](https://github.com/CapX21), con buena parte del código escrita con ayuda de Claude (Anthropic).
+Hecho por [Fernando Caprile](https://github.com/bycaphub), con buena parte del código escrita con ayuda de Claude (Anthropic).
 Licencia [MIT](LICENSE); lo de terceros conserva la suya: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

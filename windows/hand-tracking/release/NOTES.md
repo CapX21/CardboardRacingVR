@@ -20,7 +20,7 @@ Prefer not to install? Extract `@ZIP@` and open `RealityDesk Manos.cmd`. The "So
 **Unknown publisher warning:** the program is not signed, so Windows may show it. Only download it from this page. GitHub built these files from the public source code; you can check them:
 
 ```
-gh attestation verify @EXE@ --repo CapX21/RealityDesk
+gh attestation verify @EXE@ --repo bycaphub/RealityDesk
 ```
 
 SHA-256:

@@ -1,6 +1,6 @@
 RealityDesk Manos @VERSION@ (beta)
 Controla el mouse de Windows con la mano y tu webcam. / Control the Windows mouse with your hand and your webcam.
-https://github.com/CapX21/RealityDesk
+https://github.com/bycaphub/RealityDesk
 
 ESPAÑOL
 -------

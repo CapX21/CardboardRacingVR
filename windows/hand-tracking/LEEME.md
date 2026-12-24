@@ -207,7 +207,7 @@ Para reinstalar las dependencias:
 npm install
 ```
 
-Versiones fijadas en `package.json`: `@mediapipe/tasks-vision` 0.10.21 y `ws` 8.18.3.
+Versiones fijadas en `package.json`: `@mediapipe/tasks-vision` 0.10.21 y `ws` 8.23.1.
 
 Para volver a bajar los modelos (float16), descárgalos a `models/` desde `storage.googleapis.com/mediapipe-models/`:
 

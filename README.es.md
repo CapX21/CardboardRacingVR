@@ -59,7 +59,7 @@ Assetto Corsa se midió con el coche parado en boxes. Cómo se obtuvo cada dato:
 
 Es un proyecto personal en desarrollo activo. Funciona con mi equipo y no es un producto terminado.
 
-- **Probado:** Galaxy S24 (SM-S921U) con Android 16, GPU NVIDIA, Windows 11, cable USB, Assetto Corsa, SteamVR y WebXR en Chrome.
+- **Probado:** Galaxy S24 (SM-S921U) con Android 16, ASUS ROG Strix G16 (Ryzen 9 8940HX, RTX 5070 Laptop, 16 GB), Windows 11, cable USB, Assetto Corsa, SteamVR y WebXR en Chrome.
   Los gestos del mouse se probaron con una mano real y la webcam del portátil, sin el visor puesto.
   La mayoría de las pruebas se hicieron con el teléfono en la mesa, con capturas y registros.
 - **Sin probar:** otros teléfonos, sesiones largas (comodidad y calor), rendimiento en carrera, Assetto Corsa Competizione, y

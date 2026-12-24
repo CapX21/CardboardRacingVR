@@ -74,7 +74,7 @@ This is a personal project in active development. It works on my hardware and is
 | Galaxy S24 (SM-S921U), Android 16 | Other phones |
 | NVIDIA GPU, Windows 11 | AMD and Intel GPUs: not supported, the encoder is NVENC |
 | USB cable | Long sessions: comfort and heat |
-| Mouse gestures with a real hand and a laptop webcam, without the headset | Mouse gestures while wearing the headset |
+| Mouse gestures with a real hand and a laptop webcam, without the headset (ASUS ROG Strix G16, Ryzen 9 8940HX, RTX 5070 Laptop, 16 GB) | Mouse gestures while wearing the headset |
 | Assetto Corsa, SteamVR, WebXR in Chrome | Frame rate while racing; Assetto Corsa Competizione |
 | Most tests: phone on a desk, checked with captures and logs | SteamVR hand controller, head position and AR while wearing the headset |
 
